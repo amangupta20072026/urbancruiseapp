@@ -20,14 +20,14 @@ import type {
 import { Colors } from '@theme';
 
 /* ------------------------------------------------------------------
- * Service mode — the top-of-screen segmented control.
+ * Service mode — the sticky service tabs at the top of Home.
  *
- * Per Q2 confirmation: both modes share the same underlying product
- * (car & bus). "Spiritual Tours" is a UX filter/theme, not a separate
- * backend model. So this state stays local to the home screen — no
- * Redux slice, no query param. When we later persist it (e.g. so
- * the user's last choice sticks across app restarts), it becomes a
- * simple MMKV read/write in the hook.
+ * Each mode is a tab: it highlights its tile and swaps the content
+ * below inside Home (Vehicle Rental cards, the Spiritual Tours list,
+ * or the Events placeholder). This state stays local to the home
+ * screen — no Redux slice, no query param. When we later persist it
+ * (e.g. so the user's last choice sticks across app restarts), it
+ * becomes a simple MMKV read/write in the hook.
  * ------------------------------------------------------------------ */
 
 export type ServiceMode = 'car_bus' | 'spiritual_tour' | 'events';

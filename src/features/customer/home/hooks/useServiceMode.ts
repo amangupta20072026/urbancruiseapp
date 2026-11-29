@@ -1,10 +1,10 @@
 /**
  * ------------------------------------------------------------------
- * useServiceMode — segmented control state for the Home header
+ * useServiceMode — the active service tab on Customer Home
  * ------------------------------------------------------------------
- * "Vehicle Rental" vs "Spiritual Tours" — a visual filter on the
- * same underlying product (Q2 confirmed with product). This hook
- * owns the local state.
+ * "Vehicle Rental" / "Spiritual Tours" / "Events" — which tab's
+ * content Home shows below the sticky switcher. This hook owns the
+ * local state.
  *
  * Extracted as a hook (rather than inline useState) for two reasons:
  *   1. When we later persist the last-selected mode across app

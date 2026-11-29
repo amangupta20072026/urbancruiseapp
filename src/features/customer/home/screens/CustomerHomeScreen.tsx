@@ -5,8 +5,24 @@
  * The Customer Home tab. Composition:
  *
  *   [AppHeader: brand + bell + avatar — shared by every role]
- *   [Greeting]
- *   [Service switcher]
+ *   [Greeting]                      ← scrolls away
+ *   [Service switcher]              ← pins under the header (see
+ *                                     "Pinned tabs" in the component)
+ *   [Content of the active tab ↓]
+ *
+ * ── Service tabs ─────────────────────────────────────────────────
+ * The switcher is a real tab bar. Tapping a tile highlights it and
+ * swaps the content below, inside Home — no screen is pushed.
+ *   Vehicle Rental  → the layout below (hero card, trips, fleet)
+ *   Spiritual Tours → SpiritualToursList (the "Talk to a Travel
+ *                     Advisor" button lives on each tour's detail
+ *                     screen, not here)
+ *   Events          → EventsComingSoon placeholder
+ * On a tab change, if the user had scrolled past the greeting, the
+ * new content starts at the top, right under the pinned tabs.
+ * Pull-to-refresh reloads the active tab (none for Events).
+ *
+ * ── Vehicle Rental tab ───────────────────────────────────────────
  *   [HERO CARD  — exactly one, chosen by the priority ladder below]
  *   ─────────────────────────────────────────────
  *   [Upcoming Trip — always renders; iconified empty state]
@@ -36,7 +52,7 @@
  * the product, so hiding one behind the other was a bug, not a
  * feature — see git history on this file for the prior 4-rung ladder.
  *
- * ── Non-hero state handling ──────────────────────────────────────
+ * ── Non-hero state handling (Vehicle Rental tab) ─────────────────
  *   - Loading (first mount, no cached data) → screen-level spinner
  *   - Error                                 → ErrorView with retry
  *   - Upcoming Trip empty                   → iconified empty state
@@ -51,15 +67,22 @@
  *     destinations are being built.
  * ------------------------------------------------------------------ */
 
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  type LayoutChangeEvent,
   RefreshControl,
-  ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import Animated, {
+  useAnimatedRef,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useSelector } from 'react-redux';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -68,7 +91,10 @@ import { CalendarClock } from 'lucide-react-native';
 import { AppHeader, SafeScreen, ErrorView } from '@shared/components';
 import { Colors, Radius, Spacing, Typography } from '@theme';
 import type { BrochureEntry } from '@features/customer/brochures';
-import { notifyComingSoon } from '@services/comingSoon';
+import {
+  SpiritualToursList,
+  useSpiritualTours,
+} from '@features/customer/spiritualTours';
 
 import type { CustomerStackParamList } from '@navigation/types';
 
@@ -89,6 +115,7 @@ import { SectionHeader } from '../components/SectionHeader';
 import { FleetCarousel } from '../components/FleetCarousel';
 import { MadeInIndiaFooter } from '../components/MadeInIndiaFooter';
 import { WelcomeOverlay } from '../components/WelcomeOverlay';
+import { EventsComingSoon } from '../components/EventsComingSoon';
 import { logEvent } from '@services/telemetry/logEvent';
 
 type CustomerNavigation = NativeStackNavigationProp<CustomerStackParamList>;
@@ -107,34 +134,106 @@ const CustomerHomeScreen: React.FC = () => {
 
   const { mode, change: changeServiceMode } = useServiceMode();
 
-  /* Spiritual Tours is its own SECTION, not a filter on this screen —
-   * so its tile behaves as a button, not a tab. Tapping it pushes the
-   * tours screen and leaves `mode` on Vehicle Rental (the
-   * 'car_bus' key), because every card below is vehicle-rental
-   * content: leaving the tile highlighted would promise a themed
-   * home screen that does not exist.
-   *
-   * Events is not built yet: its tile shows the standard "coming
-   * soon" toast and, like Spiritual Tours, leaves `mode` on Vehicle
-   * Rental so the tile never stays highlighted.
-   *
-   * Vehicle Rental still goes through the hook, keeping its existing
-   * no-op-on-reselect and analytics behaviour. */
+  /* All three tiles are tabs: the hook stores the choice (and logs
+   * home.service_mode_changed only when it actually changes).
+   * 'home.spiritual_tours_opened' is still sent when Spiritual Tours
+   * becomes active, so the tours funnel keeps its entry event. */
   const onServiceModeChange = useCallback(
     (next: ServiceMode) => {
-      if (next === 'spiritual_tour') {
+      if (next === 'spiritual_tour' && mode !== 'spiritual_tour') {
         logEvent('home.spiritual_tours_opened');
-        navigation.navigate('SpiritualTours');
-        return;
-      }
-      if (next === 'events') {
-        notifyComingSoon('customer.events');
-        return;
       }
       changeServiceMode(next);
     },
-    [changeServiceMode, navigation],
+    [changeServiceMode, mode],
   );
+
+  /* -------- Pinned tabs + "start at the top" on tab change --------
+   * WHY NOT ScrollView sticky headers
+   *   With the New Architecture on Android, buttons inside a
+   *   ScrollView sticky header stop receiving taps once the header is
+   *   pinned (hit-testing uses the header's original position, not
+   *   where it is drawn). So the switcher is rendered twice:
+   *     1. In the scroll content, under the greeting (scrolls away).
+   *     2. A pinned copy laid OVER the ScrollView, at its top. It is
+   *        invisible and ignores touches until the user scrolls past
+   *        the point where copy 1 reaches the top, then it shows and
+   *        takes taps. It is not inside the ScrollView, so taps work.
+   *   Visibility is switched on the UI thread (no flicker); touch
+   *   handling follows a moment later through React state.
+   *
+   * On a tab change, if the user is past the greeting, jump so the
+   * new content starts right under the pinned tabs.
+   *
+   * SHORT TABS (e.g. Events)
+   *   That jump only works if the page is tall enough to stay
+   *   scrolled down to the tabs. So the tab content gets a minimum
+   *   height of "viewport minus tabs": even a short tab can sit
+   *   right under the pinned tabs instead of snapping back to the
+   *   greeting. */
+  const scrollRef = useAnimatedRef<Animated.ScrollView>();
+  const scrollY = useSharedValue(0);
+  const tabsY = useSharedValue(0);
+  const tabsPinnedSV = useSharedValue(false);
+  const [tabsPinned, setTabsPinned] = useState(false);
+  const isFirstModeRef = useRef(true);
+  const [viewportHeight, setViewportHeight] = useState(0);
+  const [tabsHeight, setTabsHeight] = useState(0);
+
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: event => {
+      const y = event.contentOffset.y;
+      scrollY.set(y);
+      // tabsY is 0 until the first layout; never pin before that.
+      const pinned = tabsY.get() > 0 && y >= tabsY.get();
+      if (pinned !== tabsPinnedSV.get()) {
+        tabsPinnedSV.set(pinned);
+        scheduleOnRN(setTabsPinned, pinned);
+      }
+    },
+  });
+
+  const onTabsLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      const { y, height } = event.nativeEvent.layout;
+      tabsY.set(y);
+      setTabsHeight(prev => (prev === height ? prev : height));
+    },
+    [tabsY],
+  );
+
+  const onViewportLayout = useCallback((event: LayoutChangeEvent) => {
+    const { height } = event.nativeEvent.layout;
+    setViewportHeight(prev => (prev === height ? prev : height));
+  }, []);
+
+  const tabContentMinHeight = Math.max(0, viewportHeight - tabsHeight);
+
+  const pinnedTabsStyle = useAnimatedStyle(() => ({
+    opacity: tabsPinnedSV.get() ? 1 : 0,
+  }));
+
+  useEffect(() => {
+    if (isFirstModeRef.current) {
+      isFirstModeRef.current = false;
+      return;
+    }
+    const top = tabsY.get();
+    if (scrollY.get() > top) {
+      scrollRef.current?.scrollTo({ y: top, animated: false });
+    }
+  }, [mode, scrollRef, scrollY, tabsY]);
+
+  /* -------- Spiritual Tours tab -------- */
+  const tours = useSpiritualTours();
+
+  // Own flag for the pull spinner: the query's isRefetching is also
+  // true for silent background refreshes, which must not spin.
+  const [toursPulling, setToursPulling] = useState(false);
+  const onToursRefresh = useCallback(() => {
+    setToursPulling(true);
+    tours.refetch().finally(() => setToursPulling(false));
+  }, [tours]);
 
   const { quotation, upcomingTrip, isLoading, isRefreshing, error, refresh } =
     useHomeData();
@@ -218,75 +317,130 @@ const CustomerHomeScreen: React.FC = () => {
     return <RequestQuotationCard onRequestPress={onRequestQuotation} />;
   };
 
+  const renderVehicleRental = () => {
+    if (error) {
+      return (
+        <View style={styles.errorWrap}>
+          <ErrorView onRetry={refresh} />
+        </View>
+      );
+    }
+    if (isLoading) {
+      return (
+        <View style={styles.loadingWrap}>
+          <ActivityIndicator size="small" color={Colors.primary} />
+        </View>
+      );
+    }
+    return (
+      <>
+        {renderHero()}
+
+        {/* Upcoming Trip — always renders; iconified empty state. */}
+        <SectionHeader
+          title="Upcoming Trip"
+          onActionPress={upcomingTrip ? onViewAllTrips : undefined}
+        />
+        {upcomingTrip ? (
+          <UpcomingTripCard trip={upcomingTrip} onViewPress={onViewTrip} />
+        ) : (
+          <View style={styles.emptyCard}>
+            <View style={styles.emptyIcon}>
+              <CalendarClock
+                size={28}
+                color={Colors.textTertiary}
+                strokeWidth={1.75}
+              />
+            </View>
+            <Text style={styles.emptyTitle}>No upcoming trips yet</Text>
+            <Text style={styles.emptySubtitle}>
+              Your next confirmed trip will show up here.
+            </Text>
+          </View>
+        )}
+
+        {/* Explore our fleet — real brochure catalog. */}
+        <SectionHeader
+          title="Explore our fleet"
+          subtitle="Watch the vehicles before you book"
+          onActionPress={onViewAllFleet}
+        />
+        <FleetCarousel onOpenVehicle={onOpenVehicle} />
+
+        <MadeInIndiaFooter />
+      </>
+    );
+  };
+
+  const renderTabContent = () => {
+    switch (mode) {
+      case 'spiritual_tour':
+        return (
+          <View style={styles.toursWrap}>
+            <SpiritualToursList />
+          </View>
+        );
+      case 'events':
+        return <EventsComingSoon />;
+      default:
+        return renderVehicleRental();
+    }
+  };
+
   /* -------- Render -------- */
+
+  const isToursTab = mode === 'spiritual_tour';
 
   return (
     <SafeScreen edges={['top']} backgroundColor={Colors.background}>
       <AppHeader />
 
-      <ScrollView
-        style={styles.scrollBg}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scroll}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefreshing && !isLoading}
-            onRefresh={refresh}
-            tintColor={Colors.primary}
-          />
-        }
-      >
-        <GreetingBlock firstName={firstName} />
-
-        <ServiceSwitcher value={mode} onChange={onServiceModeChange} />
-
-        {error ? (
-          <View style={styles.errorWrap}>
-            <ErrorView onRetry={refresh} />
-          </View>
-        ) : isLoading ? (
-          <View style={styles.loadingWrap}>
-            <ActivityIndicator size="small" color={Colors.primary} />
-          </View>
-        ) : (
-          <>
-            {renderHero()}
-
-            {/* Upcoming Trip — always renders; iconified empty state. */}
-            <SectionHeader
-              title="Upcoming Trip"
-              onActionPress={upcomingTrip ? onViewAllTrips : undefined}
+      <View style={styles.body}>
+        <Animated.ScrollView
+          ref={scrollRef}
+          style={styles.scrollBg}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scroll}
+          onScroll={onScroll}
+          onLayout={onViewportLayout}
+          scrollEventThrottle={16}
+          refreshControl={
+            <RefreshControl
+              enabled={mode !== 'events'}
+              refreshing={
+                isToursTab ? toursPulling : isRefreshing && !isLoading
+              }
+              onRefresh={isToursTab ? onToursRefresh : refresh}
+              tintColor={Colors.primary}
             />
-            {upcomingTrip ? (
-              <UpcomingTripCard trip={upcomingTrip} onViewPress={onViewTrip} />
-            ) : (
-              <View style={styles.emptyCard}>
-                <View style={styles.emptyIcon}>
-                  <CalendarClock
-                    size={28}
-                    color={Colors.textTertiary}
-                    strokeWidth={1.75}
-                  />
-                </View>
-                <Text style={styles.emptyTitle}>No upcoming trips yet</Text>
-                <Text style={styles.emptySubtitle}>
-                  Your next confirmed trip will show up here.
-                </Text>
-              </View>
-            )}
+          }
+        >
+          <GreetingBlock firstName={firstName} />
 
-            {/* Explore our fleet — real brochure catalog. */}
-            <SectionHeader
-              title="Explore our fleet"
-              subtitle="Watch the vehicles before you book"
-              onActionPress={onViewAllFleet}
-            />
-            <FleetCarousel onOpenVehicle={onOpenVehicle} />
+          {/* Switcher in the content — scrolls away under the header. */}
+          <View style={styles.tabsBlock} onLayout={onTabsLayout}>
+            <ServiceSwitcher value={mode} onChange={onServiceModeChange} />
+          </View>
 
-            <MadeInIndiaFooter />
-          </>
-        )}
-      </ScrollView>
+          {/* Min height: see "SHORT TABS" in the pinned-tabs notes. */}
+          <View style={{ minHeight: tabContentMinHeight }}>
+            {renderTabContent()}
+          </View>
+        </Animated.ScrollView>
+
+        {/* Pinned copy — shown and tappable only once the one above
+            has scrolled up to the top (see "Pinned tabs"). */}
+        <Animated.View
+          style={[styles.tabsBlock, styles.pinnedTabs, pinnedTabsStyle]}
+          pointerEvents={tabsPinned ? 'auto' : 'none'}
+          accessibilityElementsHidden={!tabsPinned}
+          importantForAccessibility={
+            tabsPinned ? 'auto' : 'no-hide-descendants'
+          }
+        >
+          <ServiceSwitcher value={mode} onChange={onServiceModeChange} />
+        </Animated.View>
+      </View>
 
       <WelcomeOverlay
         visible={pendingWelcome}
@@ -310,6 +464,22 @@ const styles = StyleSheet.create({
   scroll: {
     // Room under the footer so the floating tab bar never covers it.
     paddingBottom: Spacing.xxxxl * 2,
+  },
+  body: {
+    flex: 1,
+  },
+  tabsBlock: {
+    // Opaque, so the pinned copy hides the content scrolling under it.
+    backgroundColor: Colors.backgroundSecondary,
+  },
+  pinnedTabs: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+  },
+  toursWrap: {
+    paddingHorizontal: Spacing.lg,
   },
   loadingWrap: {
     paddingVertical: Spacing.xxl,

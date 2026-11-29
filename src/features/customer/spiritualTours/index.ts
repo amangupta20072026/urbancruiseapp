@@ -1,8 +1,8 @@
 /**
  * Spiritual Tours — public surface of the feature.
  * Screens are imported by CustomerNavigator; everything else is
- * exported for tests and for future surfaces (e.g. a home-screen
- * teaser row) that will want the same cached catalog.
+ * exported for other surfaces that want the same cached catalog —
+ * Customer Home's Spiritual Tours tab uses SpiritualToursList.
  */
 export { default as SpiritualToursScreen } from './screens/SpiritualToursScreen';
 export { default as SpiritualTourDetailScreen } from './screens/SpiritualTourDetailScreen';
@@ -13,6 +13,7 @@ export { AdvisorCallBar } from './components/AdvisorCallBar';
 export { TourIcon } from './components/TourIcon';
 export { TourThumbnail } from './components/TourThumbnail';
 export { RegionHeader } from './components/RegionHeader';
+export { SpiritualToursList } from './components/SpiritualToursList';
 export { SpiritualToursHero, HERO_BG } from './components/SpiritualToursHero';
 
 /* ---- Detail screen ---- */
@@ -38,6 +39,7 @@ export {
   useSpiritualTour,
   useTourSections,
 } from './hooks/useSpiritualTours';
+export { useAdvisorCall } from './hooks/useAdvisorCall';
 export type {
   SpiritualTourResult,
   TourSectionsResult,

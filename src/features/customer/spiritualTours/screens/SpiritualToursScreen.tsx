@@ -46,6 +46,12 @@
  *   fixed; only the list between them scrolls, starting at the NORTH
  *   TOURS band. The whole page is white — there is no separate sheet.
  *
+ * SHARED WITH CUSTOMER HOME
+ *   The list itself (SpiritualToursList) and the advisor call
+ *   (useAdvisorCall) are shared with the Spiritual Tours tab on
+ *   Customer Home. Home is the normal way in; this screen stays for
+ *   deep links and notifications that open the tours directly.
+ *
  * LAYOUT NOTE — why SafeScreen is not used
  *   The hero paints its own top inset (so the temple can sit right
  *   under the status bar) and the call bar pads itself with
@@ -57,71 +63,24 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { EmptyState, ErrorView, Skeleton } from '@shared/components';
 import { Colors, Spacing } from '@theme';
-import { logEvent } from '@services/telemetry';
-import { makePhoneCall } from '@services/contact';
-import { toast } from '@services/toast';
-import { useAppSelector } from '@store/hooks';
 import type { CustomerStackParamList } from '@navigation/types';
 
 import { AdvisorCallBar } from '../components/AdvisorCallBar';
-import { RegionHeader } from '../components/RegionHeader';
-import { TourCard } from '../components/TourCard';
+import { SpiritualToursList } from '../components/SpiritualToursList';
 import { HERO_BG, SpiritualToursHero } from '../components/SpiritualToursHero';
-import { useTourSections } from '../hooks/useSpiritualTours';
-import type { SpiritualTour } from '../types';
+import { useAdvisorCall } from '../hooks/useAdvisorCall';
 
 type Nav = NativeStackNavigationProp<CustomerStackParamList>;
-
-/** Placeholder rows while the first load runs. Matches the row height. */
-const SkeletonList: React.FC = () => (
-  <View style={styles.skeletonWrap}>
-    {[0, 1, 2, 3].map(i => (
-      <Skeleton key={i} width="100%" height={76} radius={20} />
-    ))}
-  </View>
-);
 
 const SpiritualToursScreen: React.FC = () => {
   const navigation = useNavigation<Nav>();
   const insets = useSafeAreaInsets();
-
-  const support = useAppSelector(s => s.app.appConfig?.support);
-  const { sections, isLoading, isError, isEmpty, refetch } = useTourSections();
+  const onCallAdvisor = useAdvisorCall();
 
   const onBack = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
-
-  const onTourPress = useCallback(
-    (tour: SpiritualTour) => {
-      logEvent('spiritual_tours.tour_opened', {
-        tourId: tour.id,
-        region: tour.region,
-      });
-      navigation.navigate('SpiritualTourDetail', { tourId: tour.id });
-    },
-    [navigation],
-  );
-
-  const onRetry = useCallback(() => {
-    refetch();
-  }, [refetch]);
-
-  const onCallAdvisor = useCallback(() => {
-    const phone = support?.phone;
-    if (!phone) return;
-
-    logEvent('spiritual_tours.advisor_called', { from: 'list' });
-    makePhoneCall(phone).catch(() => {
-      // The dialler refused to open. Give the customer the number so
-      // the call is still possible by hand.
-      toast.error('Could not start the call', {
-        description: `Please dial ${phone}.`,
-      });
-    });
-  }, [support?.phone]);
 
   return (
     <View style={styles.root}>
@@ -145,45 +104,15 @@ const SpiritualToursScreen: React.FC = () => {
             styles.scrollContent,
             // With no call bar the list is the last thing on screen,
             // so it must clear the home indicator itself.
-            !support?.phone && { paddingBottom: Spacing.xl + insets.bottom },
+            !onCallAdvisor && { paddingBottom: Spacing.xl + insets.bottom },
           ]}
           showsVerticalScrollIndicator={false}
         >
-          {isLoading ? <SkeletonList /> : null}
-
-          {!isLoading && isError ? (
-            <ErrorView
-              title="Could not load tours"
-              message="Please check your connection and try again."
-              onRetry={onRetry}
-            />
-          ) : null}
-
-          {isEmpty ? (
-            <EmptyState
-              title="No tours just yet"
-              message="New spiritual journeys are being prepared. Please check back soon."
-            />
-          ) : null}
-
-          {sections.map(section => (
-            <View key={section.region} style={styles.section}>
-              <RegionHeader label={section.label} />
-
-              <View style={styles.rows}>
-                {section.tours.map(tour => (
-                  <TourCard key={tour.id} tour={tour} onPress={onTourPress} />
-                ))}
-              </View>
-            </View>
-          ))}
+          <SpiritualToursList />
         </ScrollView>
       </View>
 
-      <AdvisorCallBar
-        onPress={support?.phone ? onCallAdvisor : null}
-        bottomInset={insets.bottom}
-      />
+      <AdvisorCallBar onPress={onCallAdvisor} bottomInset={insets.bottom} />
     </View>
   );
 };
@@ -208,17 +137,5 @@ const styles = StyleSheet.create({
     // The call bar is a sibling, not an overlay, so the scroll needs
     // no padding for it — only a little breathing room at the end.
     paddingBottom: Spacing.xl,
-  },
-  section: {
-    marginBottom: Spacing.lg,
-  },
-  rows: {
-    // 8 pt between cards and 10 under the band: the cards must read
-    // as belonging to the band above them, not float between bands.
-    gap: Spacing.sm,
-    marginTop: Spacing.sm + 2,
-  },
-  skeletonWrap: {
-    gap: Spacing.sm,
   },
 });
