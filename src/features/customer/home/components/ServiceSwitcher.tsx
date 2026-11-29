@@ -26,7 +26,7 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 
-import { Colors, FontSize, FontWeight, Spacing } from '@theme';
+import { Colors, FontWeight, Spacing } from '@theme';
 
 import { SERVICE_MODE_LABEL, type ServiceMode } from '../types';
 
@@ -40,9 +40,14 @@ import { SERVICE_MODE_LABEL, type ServiceMode } from '../types';
  * ──┴──────────────┴─╯              ╰──    flare into the baseline
  *
  * States:
- *   value = 'car_bus'         → left tile active
- *   value = 'spiritual_tour'  → right tile active
- *   value = null              → both inactive (neutral / initial)
+ *   value = 'car_bus'         → first tile active
+ *   value = 'spiritual_tour'  → second tile active
+ *   value = 'events'          → third tile active
+ *   value = null              → all inactive (neutral / initial)
+ *
+ * Three tiles share the row equally. Labels are 13 px (not 14) so
+ * "Spiritual Tours" fits a third of a 360 dp screen, and each image
+ * is capped to its tile's inner width so it never overflows.
  *
  * Visual rules:
  *   - Inactive tiles are filled grey with a light border and sit ON
@@ -64,7 +69,7 @@ import { SERVICE_MODE_LABEL, type ServiceMode } from '../types';
  * ------------------------------------------------------------------ */
 
 type Props = {
-  /** Selected mode, or `null` for the neutral state (both inactive). */
+  /** Selected mode, or `null` for the neutral state (all inactive). */
   value: ServiceMode | null;
   onChange: (next: ServiceMode) => void;
   /**
@@ -78,7 +83,7 @@ type Props = {
 type Option = {
   value: ServiceMode;
   image: ImageSourcePropType;
-  /** Rest height of the image box; balances the two artworks. */
+  /** Rest height of the image box; balances the artworks. */
   imageHeight: number;
 };
 
@@ -92,6 +97,11 @@ const OPTIONS: readonly Option[] = [
     value: 'spiritual_tour',
     image: require('@assets/images/service-temple.png'),
     imageHeight: 46,
+  },
+  {
+    value: 'events',
+    image: require('@assets/images/events.png'),
+    imageHeight: 40,
   },
 ];
 
@@ -125,7 +135,8 @@ const ACTIVE_LIFT = -1;
 const SPRING = { damping: 12, stiffness: 220, mass: 0.6 } as const;
 
 const IMAGE_WIDTH = 96;
-const LABEL_LINE_HEIGHT = 17;
+const LABEL_FONT_SIZE = 13;
+const LABEL_LINE_HEIGHT = 16;
 
 const INACTIVE_GRADIENT_ID = 'serviceSwitcherInactiveFill';
 
@@ -333,6 +344,9 @@ const ServiceTab = React.memo(function ServiceTab({
     onPress(option.value);
   }, [onPress, option.value]);
 
+  // Never wider than the space between the tile's leaning sides.
+  const imageWidth = Math.max(0, Math.min(IMAGE_WIDTH, width - SIDE_LEAN * 2));
+
   return (
     <Pressable
       onPress={handlePress}
@@ -348,7 +362,11 @@ const ServiceTab = React.memo(function ServiceTab({
       <Animated.Image
         source={option.image}
         resizeMode="contain"
-        style={[styles.image, { height: option.imageHeight }, imageStyle]}
+        style={[
+          styles.image,
+          { width: imageWidth, height: option.imageHeight },
+          imageStyle,
+        ]}
       />
 
       <Text
@@ -386,14 +404,13 @@ const styles = StyleSheet.create({
   },
 
   image: {
-    width: IMAGE_WIDTH,
     marginBottom: Spacing.xxs,
     // Scale from the bottom so the icon grows upward, away from the label.
     transformOrigin: 'bottom',
   },
 
   label: {
-    fontSize: FontSize.md,
+    fontSize: LABEL_FONT_SIZE,
     lineHeight: LABEL_LINE_HEIGHT,
     textAlign: 'center',
   },

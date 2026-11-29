@@ -68,6 +68,7 @@ import { CalendarClock } from 'lucide-react-native';
 import { AppHeader, SafeScreen, ErrorView } from '@shared/components';
 import { Colors, Radius, Spacing, Typography } from '@theme';
 import type { BrochureEntry } from '@features/customer/brochures';
+import { notifyComingSoon } from '@services/comingSoon';
 
 import type { CustomerStackParamList } from '@navigation/types';
 
@@ -113,6 +114,10 @@ const CustomerHomeScreen: React.FC = () => {
    * content: leaving the tile highlighted would promise a themed
    * home screen that does not exist.
    *
+   * Events is not built yet: its tile shows the standard "coming
+   * soon" toast and, like Spiritual Tours, leaves `mode` on Vehicle
+   * Rental so the tile never stays highlighted.
+   *
    * Vehicle Rental still goes through the hook, keeping its existing
    * no-op-on-reselect and analytics behaviour. */
   const onServiceModeChange = useCallback(
@@ -120,6 +125,10 @@ const CustomerHomeScreen: React.FC = () => {
       if (next === 'spiritual_tour') {
         logEvent('home.spiritual_tours_opened');
         navigation.navigate('SpiritualTours');
+        return;
+      }
+      if (next === 'events') {
+        notifyComingSoon('customer.events');
         return;
       }
       changeServiceMode(next);

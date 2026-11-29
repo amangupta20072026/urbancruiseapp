@@ -49,6 +49,7 @@ export type ComingSoonFeature =
   | 'customer.payBalance'
   | 'customer.modifyBooking'
   | 'customer.spiritualTours'
+  | 'customer.events'
 
   // ── Vendor ────────────────────────────────────────────────────
   | 'vendor.assignments'
@@ -107,6 +108,7 @@ export const COMING_SOON_LABELS: Readonly<Record<ComingSoonFeature, string>> =
     'customer.payBalance': 'Online balance payment',
     'customer.modifyBooking': 'Booking changes',
     'customer.spiritualTours': 'Spiritual Tours',
+    'customer.events': 'Events',
 
     'vendor.assignments': 'Booking assignments',
     'vendor.bookings': 'Bookings',

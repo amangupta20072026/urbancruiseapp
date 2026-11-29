@@ -30,11 +30,12 @@ import { Colors } from '@theme';
  * simple MMKV read/write in the hook.
  * ------------------------------------------------------------------ */
 
-export type ServiceMode = 'car_bus' | 'spiritual_tour';
+export type ServiceMode = 'car_bus' | 'spiritual_tour' | 'events';
 
 export const SERVICE_MODE_LABEL: Record<ServiceMode, string> = {
   car_bus: 'Vehicle Rental',
   spiritual_tour: 'Spiritual Tours',
+  events: 'Events',
 };
 
 /* ------------------------------------------------------------------
