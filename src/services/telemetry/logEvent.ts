@@ -116,6 +116,14 @@ export type EventName =
   // explaining itself well enough on its own.
   | 'quotation.booking_process_opened'
 
+  // ── Plan a Trip ───────────────────────────────────────
+  // The trip form sheet was opened. Properties: { from } — 'button'
+  // (floating button) or 'hero' (the pill on a carousel slide).
+  | 'plan_trip.form_opened'
+  // The customer chose to talk instead of filling the form.
+  // Properties: { channel } — 'call' | 'whatsapp' | 'email'.
+  | 'plan_trip.contact'
+
   // ── Customer feedback ─────────────────────────────────
   // Booking-scoped post-trip feedback flow. `_started` fires when
   // the user opens the form (useful funnel signal — many users open

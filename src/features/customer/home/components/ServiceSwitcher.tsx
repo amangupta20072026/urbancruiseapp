@@ -37,7 +37,7 @@ import { SERVICE_MODE_LABEL, type ServiceMode } from '../types';
  *   ┌──────────────┐ ╭──────────────╮
  *   │  inactive    │ │   ACTIVE     │      ← active tile has no
  *   │  (grey fill) │ │ (page fill)  │        bottom edge; its corners
- * ──┴──────────────┴─╯              ╰──    flare into the baseline
+ * ━━┷━━━━━━━━━━━━━━┷━╯              ╰━━    flare into the GREEN line
  *
  * States:
  *   value = 'car_bus'         → first tile active
@@ -52,6 +52,16 @@ import { SERVICE_MODE_LABEL, type ServiceMode } from '../types';
  * Visual rules:
  *   - Inactive tiles are filled grey with a light border and sit ON
  *     the edge-to-edge baseline.
+ *   - With a tile active, the baseline is green (the active outline
+ *     colour and width) and joins the active tile's flares, so the
+ *     green outline runs from screen edge to screen edge: right of
+ *     the first tile, both sides of the middle one, left of the last.
+ *     With no tile active it stays the thin grey line.
+ *   - Each tab has its own colour (Option.lineColor / labelColor),
+ *     used for the active outline, the baseline and the active
+ *     label: Vehicle Rental green, Spiritual Tours orange, Events
+ *     purple. The orange label is a darker shade than its line so
+ *     the text stays readable.
  *   - The active tile takes the page colour (`backgroundColor` prop)
  *     and is drawn last, so it covers the baseline beneath it and
  *     reads as opening into the content below.
@@ -85,6 +95,10 @@ type Option = {
   image: ImageSourcePropType;
   /** Rest height of the image box; balances the artworks. */
   imageHeight: number;
+  /** Active outline + baseline colour for this tab. */
+  lineColor: string;
+  /** Active label colour for this tab. */
+  labelColor: string;
 };
 
 const OPTIONS: readonly Option[] = [
@@ -92,16 +106,22 @@ const OPTIONS: readonly Option[] = [
     value: 'car_bus',
     image: require('@assets/images/service-car.png'),
     imageHeight: 58,
+    lineColor: Colors.primary,
+    labelColor: Colors.primaryDark,
   },
   {
     value: 'spiritual_tour',
     image: require('@assets/images/service-temple.png'),
     imageHeight: 46,
+    lineColor: Colors.accent,
+    labelColor: Colors.ongoing,
   },
   {
     value: 'events',
     image: require('@assets/images/events.png'),
-    imageHeight: 40,
+    imageHeight: 46,
+    lineColor: Colors.royal,
+    labelColor: Colors.royal,
   },
 ];
 
@@ -203,6 +223,9 @@ export const ServiceSwitcher: React.FC<Props> = ({
 
   const tileWidth = (rowWidth - SIDE_PADDING * 2) / OPTIONS.length;
   const activeIndex = OPTIONS.findIndex(option => option.value === value);
+  const activeLeft = SIDE_PADDING + activeIndex * tileWidth;
+  const activeRight = activeLeft + tileWidth;
+  const activeLineColor = OPTIONS[activeIndex]?.lineColor ?? Colors.primary;
 
   return (
     <View
@@ -249,25 +272,51 @@ export const ServiceSwitcher: React.FC<Props> = ({
                 ),
               )}
 
-              {/* 2. Edge-to-edge baseline */}
-              <Line
-                x1={0}
-                y1={TILE_HEIGHT - 0.5}
-                x2={rowWidth}
-                y2={TILE_HEIGHT - 0.5}
-                stroke={Colors.switcherBaseline}
-                strokeWidth={INACTIVE_STROKE_WIDTH}
-              />
+              {/* 2. Edge-to-edge baseline. With an active tile it is
+                  green and split around the tile's opening, ending
+                  exactly where the flares end so the two join. */}
+              {activeIndex >= 0 ? (
+                <>
+                  {activeLeft - FLARE > 0 ? (
+                    <Line
+                      x1={0}
+                      y1={TILE_HEIGHT}
+                      x2={activeLeft - FLARE}
+                      y2={TILE_HEIGHT}
+                      stroke={activeLineColor}
+                      strokeWidth={ACTIVE_STROKE_WIDTH}
+                      strokeLinecap="round"
+                    />
+                  ) : null}
+                  {activeRight + FLARE < rowWidth ? (
+                    <Line
+                      x1={activeRight + FLARE}
+                      y1={TILE_HEIGHT}
+                      x2={rowWidth}
+                      y2={TILE_HEIGHT}
+                      stroke={activeLineColor}
+                      strokeWidth={ACTIVE_STROKE_WIDTH}
+                      strokeLinecap="round"
+                    />
+                  ) : null}
+                </>
+              ) : (
+                <Line
+                  x1={0}
+                  y1={TILE_HEIGHT - 0.5}
+                  x2={rowWidth}
+                  y2={TILE_HEIGHT - 0.5}
+                  stroke={Colors.switcherBaseline}
+                  strokeWidth={INACTIVE_STROKE_WIDTH}
+                />
+              )}
 
               {/* 3. Active tile last — covers the baseline beneath it */}
               {activeIndex >= 0 ? (
                 <Path
-                  d={buildActivePath(
-                    SIDE_PADDING + activeIndex * tileWidth,
-                    tileWidth,
-                  )}
+                  d={buildActivePath(activeLeft, tileWidth)}
                   fill={backgroundColor}
-                  stroke={Colors.primary}
+                  stroke={activeLineColor}
                   strokeWidth={ACTIVE_STROKE_WIDTH}
                   strokeLinejoin="round"
                   strokeLinecap="round"
@@ -373,7 +422,9 @@ const ServiceTab = React.memo(function ServiceTab({
         numberOfLines={1}
         style={[
           styles.label,
-          selected ? styles.activeLabel : styles.inactiveLabel,
+          selected
+            ? [styles.activeLabel, { color: option.labelColor }]
+            : styles.inactiveLabel,
         ]}
       >
         {label}
@@ -416,7 +467,7 @@ const styles = StyleSheet.create({
   },
 
   activeLabel: {
-    color: Colors.primaryDark,
+    // Colour comes from the tab's Option.labelColor.
     fontWeight: FontWeight.bold,
   },
 
