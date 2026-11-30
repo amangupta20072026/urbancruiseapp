@@ -1,35 +1,62 @@
 /**
  * ------------------------------------------------------------------
- * PlanTripHeader — the soft green band at the top of Plan a Trip
+ * PlanTripHeader — top of Plan a Trip ("Brand swoosh" design)
  * ------------------------------------------------------------------
- *   (←)  Urban Cruise                         (🎧)
- *        हर सफ़र है खास
+ *   (←)          [ Urban Cruise logo ]          (🎧)
  *
- *   Plan a Trip                       🏢 🏛 🏢
- *   Discover. Travel. Experience.        🚌
+ *   Plan a Trip                      ╲ orange / yellow
+ *   Discover. Travel. Experience.     ╲ swoosh
+ *  ╱ green swoosh                         ╱ green
  *
- * It scrolls with the page (not pinned). The skyline and bus are
- * lucide icons in light greens, drawn as decoration only. The
- * headset button calls support; it hides when no phone is set.
- * The status bar area above is tinted by SafeScreen in the screen.
+ * - The logo image (ucwithdesignandtext.png) replaces the brand
+ *   text; it already carries "Urban Cruise", "Car & Bus Rentals" and
+ *   "हर सफ़र है खास". That image is a 1280 × 1280 square with empty
+ *   space around the logo, so it is shown through a "window" (a
+ *   View with overflow hidden) sized to just the logo part, with the
+ *   image shifted inside it. The file itself is used as it is.
+ * - Background: curved shapes in the logo's orange, yellow and green
+ *   (an echo of the leaf shapes in the UC mark), drawn with
+ *   react-native-svg so they stay sharp on every screen. The drawing
+ *   is made for a 330 × 214 box and scaled to cover the real size
+ *   ("slice"), so it never stretches out of shape.
+ * - The logo stays centred: when there is no headset button (no
+ *   support phone) an empty spacer of the same size takes its place.
+ * - HEADER_BG is exported so the screen can tint the status bar area
+ *   above with the same colour.
  * ------------------------------------------------------------------ */
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import {
-  ArrowLeft,
-  Building2,
-  BusFront,
-  Headset,
-  Landmark,
-} from 'lucide-react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { ArrowLeft, Headset } from 'lucide-react-native';
 
 import { Colors, Radius, Spacing, Typography } from '@theme';
 
 import type { CompanyHeader } from '../company';
 
-/** Light greens for the decorative skyline (darker = closer). */
-const SKYLINE_FAR = '#C9E7D1';
-const SKYLINE_NEAR = '#A8D8B5';
+/** Header background — also used for the status bar area. */
+export const HEADER_BG = '#F6FBF6';
+
+/* Swoosh colours, taken from the logo. */
+const ORANGE_LIGHT = '#FFE0B2';
+const ORANGE = '#FFCC80';
+const YELLOW_LINE = '#FFB300';
+const GREEN_PALE = '#E3F2E4';
+const GREEN_LIGHT = '#DCEFDD';
+const GREEN = '#C8E6C9';
+const BUTTON_BORDER = '#CFE3D1';
+
+const LOGO = require('@assets/images/ucwithdesignandtext.png');
+/**
+ * ucwithdesignandtext.png is 1280 × 1280; the logo itself sits in
+ * the box x 130–1149, y 301–979 (8 px margin around the artwork).
+ * If the image file changes, update these numbers.
+ */
+const LOGO_IMAGE_SIZE = 1280;
+const LOGO_BOX = { x: 130, y: 301, width: 1019, height: 678 };
+/** Height the logo part is shown at, in points. */
+const LOGO_HEIGHT = 64;
+const LOGO_SCALE = LOGO_HEIGHT / LOGO_BOX.height;
+const BUTTON_SIZE = 40;
 
 type Props = {
   header: CompanyHeader;
@@ -40,6 +67,51 @@ type Props = {
 
 export const PlanTripHeader: React.FC<Props> = ({ header, onBack, onCall }) => (
   <View style={styles.band}>
+    {/* Background swooshes — decoration only. */}
+    <View
+      style={StyleSheet.absoluteFill}
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Svg
+        width="100%"
+        height="100%"
+        viewBox="0 0 330 214"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        {/* Top right: orange / yellow, like the left leaf of "U". */}
+        <Path
+          d="M 180 -10 C 260 20, 300 90, 345 120 L 345 -10 Z"
+          fill={ORANGE_LIGHT}
+        />
+        <Path
+          d="M 230 -10 C 280 30, 310 60, 345 70 L 345 -10 Z"
+          fill={ORANGE}
+        />
+        <Path
+          d="M 205 -10 C 275 30, 305 95, 345 128"
+          fill="none"
+          stroke={YELLOW_LINE}
+          strokeWidth={2}
+        />
+        {/* Bottom left: greens, like the "C" leaf. */}
+        <Path
+          d="M -10 150 C 60 120, 120 200, 200 214 L -10 214 Z"
+          fill={GREEN_LIGHT}
+        />
+        <Path
+          d="M -10 185 C 50 165, 100 214, 140 214 L -10 214 Z"
+          fill={GREEN}
+        />
+        {/* Bottom right: a soft green hill. */}
+        <Path
+          d="M 250 214 C 270 170, 310 150, 345 150 L 345 214 Z"
+          fill={GREEN_PALE}
+        />
+      </Svg>
+    </View>
+
     <View style={styles.topRow}>
       <Pressable
         onPress={onBack}
@@ -51,9 +123,13 @@ export const PlanTripHeader: React.FC<Props> = ({ header, onBack, onCall }) => (
         <ArrowLeft size={20} color={Colors.primaryDark} strokeWidth={2.25} />
       </Pressable>
 
-      <View style={styles.brand}>
-        <Text style={styles.brandName}>{header.brandName}</Text>
-        <Text style={styles.tagline}>{header.tagline}</Text>
+      <View
+        style={styles.logoWindow}
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel="Urban Cruise, car and bus rentals"
+      >
+        <Image source={LOGO} style={styles.logoImage} resizeMode="stretch" />
       </View>
 
       {onCall ? (
@@ -66,79 +142,61 @@ export const PlanTripHeader: React.FC<Props> = ({ header, onBack, onCall }) => (
         >
           <Headset size={19} color={Colors.primaryDark} strokeWidth={2.25} />
         </Pressable>
-      ) : null}
+      ) : (
+        <View style={styles.spacer} />
+      )}
     </View>
 
-    <View style={styles.titleRow}>
-      <View style={styles.titleCol}>
-        <Text style={styles.title} accessibilityRole="header">
-          {header.title}
-        </Text>
-        <Text style={styles.subtitle}>{header.subtitle}</Text>
-      </View>
-
-      {/* Decorative skyline + bus. Hidden from screen readers. */}
-      <View
-        style={styles.art}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <View style={styles.skyline}>
-          <Building2 size={34} color={SKYLINE_FAR} strokeWidth={1.75} />
-          <Landmark size={42} color={SKYLINE_NEAR} strokeWidth={1.75} />
-          <Building2 size={46} color={SKYLINE_FAR} strokeWidth={1.75} />
-        </View>
-        <View style={styles.bus}>
-          <BusFront size={52} color={Colors.primaryDark} strokeWidth={1.75} />
-        </View>
-      </View>
+    <View style={styles.titleBlock}>
+      <Text style={styles.title} accessibilityRole="header">
+        {header.title}
+      </Text>
+      <Text style={styles.subtitle}>{header.subtitle}</Text>
     </View>
   </View>
 );
 
 const styles = StyleSheet.create({
   band: {
-    backgroundColor: Colors.primaryTint,
+    backgroundColor: HEADER_BG,
     paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.sm,
-    paddingBottom: Spacing.xxl,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
+    paddingTop: Spacing.md,
+    paddingBottom: Spacing.xl,
+    overflow: 'hidden',
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.md,
+    justifyContent: 'space-between',
   },
   roundBtn: {
-    width: 40,
-    height: 40,
+    width: BUTTON_SIZE,
+    height: BUTTON_SIZE,
     borderRadius: Radius.circle,
     backgroundColor: Colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: SKYLINE_FAR,
+    borderColor: BUTTON_BORDER,
   },
-  brand: {
-    flex: 1,
+  spacer: {
+    width: BUTTON_SIZE,
+    height: BUTTON_SIZE,
   },
-  brandName: {
-    ...Typography.body,
-    color: Colors.primaryDark,
-    fontWeight: '800',
+  logoWindow: {
+    width: Math.round(LOGO_BOX.width * LOGO_SCALE),
+    height: LOGO_HEIGHT,
+    overflow: 'hidden',
   },
-  tagline: {
-    ...Typography.caption,
-    color: Colors.textSecondary,
+  logoImage: {
+    position: 'absolute',
+    left: -LOGO_BOX.x * LOGO_SCALE,
+    top: -LOGO_BOX.y * LOGO_SCALE,
+    width: LOGO_IMAGE_SIZE * LOGO_SCALE,
+    height: LOGO_IMAGE_SIZE * LOGO_SCALE,
   },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    marginTop: Spacing.lg,
-  },
-  titleCol: {
-    flex: 1,
+  titleBlock: {
+    marginTop: Spacing.md,
   },
   title: {
     ...Typography.title,
@@ -152,22 +210,6 @@ const styles = StyleSheet.create({
     ...Typography.body,
     color: Colors.textSecondary,
     marginTop: 2,
-  },
-  art: {
-    width: 128,
-    height: 72,
-  },
-  skyline: {
-    position: 'absolute',
-    right: 0,
-    bottom: 10,
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-  },
-  bus: {
-    position: 'absolute',
-    right: 30,
-    bottom: -6,
   },
   pressed: {
     opacity: 0.7,

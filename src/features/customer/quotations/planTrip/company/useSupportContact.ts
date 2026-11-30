@@ -1,11 +1,15 @@
 /**
  * ------------------------------------------------------------------
- * useSupportContact — Call / WhatsApp / Email for Plan a Trip
+ * useSupportContact — Call / WhatsApp / Email instead of a form
  * ------------------------------------------------------------------
- * For customers who would rather talk than fill the form. Uses the
- * support contacts the app already gets from /config/app
- * (appConfig.support), so changing them in the backend changes them
- * here with no app update.
+ * For customers who would rather talk than fill a form. Used by Plan
+ * a Trip and by the Events tab on Home (exported from the quotations
+ * feature). Uses the support contacts the app already gets from
+ * /config/app (appConfig.support), so changing them in the backend
+ * changes them here with no app update.
+ *
+ * Options let each place send its own ready-made WhatsApp / email
+ * text and its own analytics event. Defaults are Plan a Trip's.
  *
  * Each action is `null` when its contact is missing, so the caller
  * can hide that button. If the phone cannot open the app (no dialler,
@@ -19,25 +23,43 @@ import { logEvent } from '@services/telemetry';
 import { toast } from '@services/toast';
 import { useAppSelector } from '@store/hooks';
 
-const WHATSAPP_MESSAGE = "Hi Urban Cruise, I'd like to plan a trip.";
-const EMAIL_SUBJECT = 'Trip enquiry';
-const EMAIL_BODY = "Hi Urban Cruise,\n\nI'd like to plan a trip.\n\nThanks.";
-
 export type SupportContactActions = {
   onCall: (() => void) | null;
   onWhatsApp: (() => void) | null;
   onEmail: (() => void) | null;
 };
 
-export function useSupportContact(): SupportContactActions {
+export type SupportContactOptions = {
+  /** Analytics event sent with { channel }. */
+  analyticsEvent?: 'plan_trip.contact' | 'events.contact';
+  whatsappMessage?: string;
+  emailSubject?: string;
+  emailBody?: string;
+};
+
+const DEFAULTS: Required<SupportContactOptions> = {
+  analyticsEvent: 'plan_trip.contact',
+  whatsappMessage: "Hi Urban Cruise, I'd like to plan a trip.",
+  emailSubject: 'Trip enquiry',
+  emailBody: "Hi Urban Cruise,\n\nI'd like to plan a trip.\n\nThanks.",
+};
+
+export function useSupportContact(
+  options: SupportContactOptions = {},
+): SupportContactActions {
   const support = useAppSelector(s => s.app.appConfig?.support);
   const phone = support?.phone?.trim() || null;
   const whatsapp = support?.whatsapp?.trim() || null;
   const email = support?.email?.trim() || null;
 
+  const analyticsEvent = options.analyticsEvent ?? DEFAULTS.analyticsEvent;
+  const whatsappMessage = options.whatsappMessage ?? DEFAULTS.whatsappMessage;
+  const emailSubject = options.emailSubject ?? DEFAULTS.emailSubject;
+  const emailBody = options.emailBody ?? DEFAULTS.emailBody;
+
   const onCall = useCallback(() => {
     if (!phone) return;
-    logEvent('plan_trip.contact', { channel: 'call' });
+    logEvent(analyticsEvent, { channel: 'call' });
     makePhoneCall(phone).then(result => {
       if (!result.ok) {
         toast.error('Could not start the call', {
@@ -45,24 +67,24 @@ export function useSupportContact(): SupportContactActions {
         });
       }
     });
-  }, [phone]);
+  }, [phone, analyticsEvent]);
 
   const onWhatsApp = useCallback(() => {
     if (!whatsapp) return;
-    logEvent('plan_trip.contact', { channel: 'whatsapp' });
-    openWhatsApp(whatsapp, WHATSAPP_MESSAGE).then(result => {
+    logEvent(analyticsEvent, { channel: 'whatsapp' });
+    openWhatsApp(whatsapp, whatsappMessage).then(result => {
       if (!result.ok) {
         toast.error('Could not open WhatsApp', {
           description: `Message us on ${whatsapp}.`,
         });
       }
     });
-  }, [whatsapp]);
+  }, [whatsapp, whatsappMessage, analyticsEvent]);
 
   const onEmail = useCallback(() => {
     if (!email) return;
-    logEvent('plan_trip.contact', { channel: 'email' });
-    sendEmail({ to: email, subject: EMAIL_SUBJECT, body: EMAIL_BODY }).then(
+    logEvent(analyticsEvent, { channel: 'email' });
+    sendEmail({ to: email, subject: emailSubject, body: emailBody }).then(
       result => {
         if (!result.ok) {
           toast.error('Could not open your mail app', {
@@ -71,7 +93,7 @@ export function useSupportContact(): SupportContactActions {
         }
       },
     );
-  }, [email]);
+  }, [email, emailSubject, emailBody, analyticsEvent]);
 
   return {
     onCall: phone ? onCall : null,

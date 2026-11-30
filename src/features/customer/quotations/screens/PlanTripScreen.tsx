@@ -7,10 +7,10 @@
  * here; those come only in the quotation.
  *
  * LAYOUT (everything scrolls except the floating button):
- *   PlanTripHeader    — soft green band: ←, brand, 🎧 call,
+ *   PlanTripHeader    — "Brand swoosh" band: ←, logo, 🎧 call,
  *                       "Plan a Trip", "Discover. Travel. Experience."
- *   PromoCarousel     — 3 brand slides (overlaps the band's bottom)
- *   TrustStats        — 4000+ reviews · 21 cities · 500+ clients
+ *   PromoCarousel     — 4 "travel ticket" slides: 12 vehicle types,
+ *                       21 cities, 500+ companies, 4000+ reviews
  *   TalkToUsCard      — Call / WhatsApp / Email instead of the form
  *   HowItWorks        — 3 steps side by side
  *   FleetSection      — 3 × 2 grid, "Explore all" → fleet sheet
@@ -73,12 +73,14 @@ import {
   PlanTripFormSheet,
   type PlanTripFormSheetHandle,
 } from '../planTrip/components/PlanTripFormSheet';
-import { PlanTripHeader } from '../planTrip/components/PlanTripHeader';
+import {
+  HEADER_BG,
+  PlanTripHeader,
+} from '../planTrip/components/PlanTripHeader';
 import { PromoCarousel } from '../planTrip/components/PromoCarousel';
 import { SocialRow } from '../planTrip/components/SocialRow';
 import { TalkToUsCard } from '../planTrip/components/TalkToUsCard';
 import { TrustedLogos } from '../planTrip/components/TrustedLogos';
-import { TrustStats } from '../planTrip/components/TrustStats';
 
 type Nav = NativeStackNavigationProp<
   CustomerStackParamList,
@@ -127,7 +129,7 @@ const PlanTripScreen: React.FC = () => {
   );
 
   return (
-    <SafeScreen edges={['top']} backgroundColor={Colors.primaryTint}>
+    <SafeScreen edges={['top']} backgroundColor={HEADER_BG}>
       <ScrollView
         style={styles.scrollBg}
         contentContainerStyle={{
@@ -144,15 +146,12 @@ const PlanTripScreen: React.FC = () => {
             />
 
             <View style={styles.body}>
-              <View style={styles.carouselLift}>
-                <PromoCarousel
-                  slides={profile.slides}
-                  onPlanPress={onBannerPress}
-                />
-              </View>
-
-              <View style={styles.gapSm} />
-              <TrustStats stats={profile.stats} />
+              <View style={styles.carouselGap} />
+              <PromoCarousel
+                slides={profile.slides}
+                onPlanPress={onBannerPress}
+                pageColor={PAGE_BG}
+              />
 
               <View style={styles.gapSm} />
               <TalkToUsCard variant="card" {...contact} />
@@ -260,9 +259,10 @@ const styles = StyleSheet.create({
   body: {
     paddingHorizontal: SIDE_PADDING,
   },
-  carouselLift: {
-    // Pulls the carousel up over the header band's rounded bottom.
-    marginTop: -Spacing.xl,
+  carouselGap: {
+    // The ticket notches are painted in PAGE_BG, so the carousel
+    // sits fully on the page (not over the header band).
+    height: Spacing.md,
   },
   gap: {
     height: Spacing.xl,

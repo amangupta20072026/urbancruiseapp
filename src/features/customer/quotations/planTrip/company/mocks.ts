@@ -12,13 +12,10 @@
  * ------------------------------------------------------------------ */
 import type { CompanyProfile } from './types';
 
-const BRAND_PICTURE = require('@assets/images/usetext.jpeg');
 const CLIENT_LOGOS = require('@assets/images/trusted-companies.png');
 
 export const MOCK_COMPANY_PROFILE: CompanyProfile = {
   header: {
-    brandName: 'Urban Cruise',
-    tagline: 'हर सफ़र है खास',
     title: 'Plan a Trip',
     subtitle: 'Discover. Travel. Experience.',
   },
@@ -26,44 +23,47 @@ export const MOCK_COMPANY_PROFILE: CompanyProfile = {
   slides: [
     {
       id: 'preferred',
-      badge: "India's most preferred",
-      title: 'Vehicle rental company for every journey',
-      text: 'Cars, vans and buses across India',
-      image: BRAND_PICTURE,
+      tag: "India's most preferred",
+      title: 'Vehicle rental for every journey',
+      text: 'Cars, vans and buses',
+      value: '12',
+      unit: 'vehicle types',
       icon: 'bus',
-      tone: 'orange',
+      tone: 'green',
       showCta: true,
     },
     {
       id: 'cities',
-      badge: 'Pan-India',
+      tag: 'Pan-India',
       title: 'Now in 21 cities',
-      text: "From Delhi to Kochi, we're where you travel",
-      image: null,
+      text: 'From Delhi to Kochi',
+      value: '21',
+      unit: 'cities',
       icon: 'city',
       tone: 'blue',
       showCta: true,
     },
     {
       id: 'companies',
-      badge: 'Trusted',
+      tag: 'Trusted',
       title: '500+ companies travel with us',
-      text: 'Corporate trips, events and staff travel',
-      image: null,
+      text: 'Corporate trips and events',
+      value: '500+',
+      unit: 'companies',
       icon: 'company',
-      tone: 'green',
+      tone: 'orange',
       showCta: true,
     },
-  ],
-
-  stats: [
-    { value: '4000+', label: 'Google reviews', icon: 'star', tone: 'amber' },
-    { value: '21', label: 'Cities', icon: 'city', tone: 'blue' },
     {
-      value: '500+',
-      label: 'Corporate clients',
-      icon: 'company',
-      tone: 'green',
+      id: 'reviews',
+      tag: 'Loved',
+      title: '4000+ happy Google reviews',
+      text: 'Rated by real travellers',
+      value: '4000+',
+      unit: 'reviews',
+      icon: 'star',
+      tone: 'amber',
+      showCta: true,
     },
   ],
 

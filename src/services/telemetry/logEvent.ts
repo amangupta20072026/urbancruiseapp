@@ -124,6 +124,16 @@ export type EventName =
   // Properties: { channel } — 'call' | 'whatsapp' | 'email'.
   | 'plan_trip.contact'
 
+  // ── Events tab (Customer Home) ────────────────────────
+  // The event transport form was opened. Properties: { eventType }
+  // — the occasion tapped, or 'none' from the main button.
+  | 'events.form_opened'
+  // An event enquiry was sent. Properties: { eventType, guests }.
+  | 'events.enquiry_sent'
+  // The customer chose to talk instead of filling the event form.
+  // Properties: { channel } — 'call' | 'whatsapp' | 'email'.
+  | 'events.contact'
+
   // ── Customer feedback ─────────────────────────────────
   // Booking-scoped post-trip feedback flow. `_started` fires when
   // the user opens the form (useful funnel signal — many users open

@@ -17,7 +17,8 @@
  *   Spiritual Tours → SpiritualToursList (the "Talk to a Travel
  *                     Advisor" button lives on each tour's detail
  *                     screen, not here)
- *   Events          → EventsComingSoon placeholder
+ *   Events          → EventsPlanner (plan event transport); its
+ *                     form is EventFormSheet, owned by this screen
  * On a tab change, if the user had scrolled past the greeting, the
  * new content starts at the top, right under the pinned tabs.
  * Pull-to-refresh reloads the active tab (none for Events).
@@ -96,6 +97,14 @@ import {
   useSpiritualTours,
 } from '@features/customer/spiritualTours';
 
+import {
+  EventFormSheet,
+  EventsPlanner,
+  MOCK_EVENT_TYPES,
+  type EventFormSheetHandle,
+  type EventTypeOption,
+} from '@features/customer/events';
+import { useSupportContact } from '@features/customer/quotations';
 import type { CustomerStackParamList } from '@navigation/types';
 
 import { selectFirstName } from '@store/selectors/userSelectors';
@@ -115,7 +124,6 @@ import { SectionHeader } from '../components/SectionHeader';
 import { FleetCarousel } from '../components/FleetCarousel';
 import { MadeInIndiaFooter } from '../components/MadeInIndiaFooter';
 import { WelcomeOverlay } from '../components/WelcomeOverlay';
-import { EventsComingSoon } from '../components/EventsComingSoon';
 import { logEvent } from '@services/telemetry/logEvent';
 
 type CustomerNavigation = NativeStackNavigationProp<CustomerStackParamList>;
@@ -223,6 +231,22 @@ const CustomerHomeScreen: React.FC = () => {
       scrollRef.current?.scrollTo({ y: top, animated: false });
     }
   }, [mode, scrollRef, scrollY, tabsY]);
+
+  /* -------- Events tab --------
+   * Event transport enquiry (dummy data). The form sheet lives here
+   * so it can open over Home; the tab content only asks to open it. */
+  const eventFormRef = useRef<EventFormSheetHandle>(null);
+  const openEventForm = useCallback((type?: EventTypeOption) => {
+    eventFormRef.current?.present(type);
+  }, []);
+  const eventContact = useSupportContact({
+    analyticsEvent: 'events.contact',
+    whatsappMessage:
+      "Hi Urban Cruise, I'd like to plan transport for an event.",
+    emailSubject: 'Event transport enquiry',
+    emailBody:
+      "Hi Urban Cruise,\n\nI'd like to plan transport for an event.\n\nThanks.",
+  });
 
   /* -------- Spiritual Tours tab -------- */
   const tours = useSpiritualTours();
@@ -381,7 +405,13 @@ const CustomerHomeScreen: React.FC = () => {
           </View>
         );
       case 'events':
-        return <EventsComingSoon />;
+        return (
+          <EventsPlanner
+            eventTypes={MOCK_EVENT_TYPES}
+            onPlan={openEventForm}
+            contact={eventContact}
+          />
+        );
       default:
         return renderVehicleRental();
     }
@@ -441,6 +471,8 @@ const CustomerHomeScreen: React.FC = () => {
           <ServiceSwitcher value={mode} onChange={onServiceModeChange} />
         </Animated.View>
       </View>
+
+      <EventFormSheet ref={eventFormRef} eventTypes={MOCK_EVENT_TYPES} />
 
       <WelcomeOverlay
         visible={pendingWelcome}

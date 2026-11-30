@@ -1,26 +1,28 @@
 /**
  * ------------------------------------------------------------------
- * PromoCarousel — swipeable brand slides under the header
+ * PromoCarousel — swipeable "travel ticket" slides
  * ------------------------------------------------------------------
- *   ┌──────────────────────────────────────────┐
- *   │ (★ India's most preferred)        ╭────╮ │
- *   │ Vehicle rental company for        │pic │ │
- *   │ every journey                     ╰────╯ │
- *   │ Cars, vans and buses across India        │
- *   │ ( Plan my trip → )                       │
- *   └──────────────────────────────────────────┘
- *                    ━ • •
+ *   ┌──────────────────────────────┬ ─ ┬───────────┐
+ *   │ URBAN CRUISE · PAN-INDIA     ╎   │    📍     │
+ *   │ Now in 21 cities             ╎   │    21     │
+ *   │ From Delhi to Kochi          ╎   │  cities   │
+ *   │ ( Plan my trip → )           ╎   │           │
+ *   └──────────────────────────────┴ ◡ ┴───────────┘
+ *        main part (tone.solid)   tear   stub (tone.bg)
+ *                    ━ • • •
  *
- * - One slide per page (pagingEnabled), dots below show the page.
+ * - Each slide is one ticket: a coloured main part, a dashed tear
+ *   line with two punched notches, and a stub with the slide's icon,
+ *   big value and unit. Colour comes from the slide's tone.
+ * - The tear line is a column of small white dashes (a dashed
+ *   single-side border renders badly on Android). The notches are
+ *   circles in the page colour (`pageColor`), so they look punched.
+ * - One ticket per page (pagingEnabled); dots below show the page.
  * - Moves on by itself every AUTO_ADVANCE_MS, except while the user
  *   is touching it or when the phone has Reduce Motion turned on.
- * - A slide shows its picture when it has one, otherwise a big icon
- *   in a coloured circle (tone).
- * - Slides share one fixed height so the page does not jump.
  * ------------------------------------------------------------------ */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Image,
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -31,23 +33,34 @@ import {
   View,
 } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
-import { ArrowRight, Star } from 'lucide-react-native';
+import { ArrowRight } from 'lucide-react-native';
 
-import { Colors, Radius, Shadows, Spacing, Typography } from '@theme';
+import { Colors, Radius, Spacing, Typography } from '@theme';
 
 import type { CompanySlide } from '../company';
 import { companyIcon } from './companyIcons';
 import { toneColors } from './companyTones';
 
 const AUTO_ADVANCE_MS = 5000;
-const SLIDE_HEIGHT = 188;
+const TICKET_HEIGHT = 176;
+const TICKET_RADIUS = 18;
+const STUB_WIDTH = 96;
+const TEAR_WIDTH = 2;
+const NOTCH_SIZE = 20;
+const DASH_COUNT = 12;
 
 type Props = {
   slides: CompanySlide[];
   onPlanPress: () => void;
+  /** The colour behind the carousel, used for the punched notches. */
+  pageColor: string;
 };
 
-export const PromoCarousel: React.FC<Props> = ({ slides, onPlanPress }) => {
+export const PromoCarousel: React.FC<Props> = ({
+  slides,
+  onPlanPress,
+  pageColor,
+}) => {
   const reduceMotion = useReducedMotion();
   const scrollRef = useRef<ScrollView>(null);
   const [width, setWidth] = useState(0);
@@ -99,10 +112,11 @@ export const PromoCarousel: React.FC<Props> = ({ slides, onPlanPress }) => {
             onMomentumScrollEnd={onMomentumEnd}
           >
             {slides.map(slide => (
-              <Slide
+              <Ticket
                 key={slide.id}
                 slide={slide}
                 width={width}
+                pageColor={pageColor}
                 onPlanPress={onPlanPress}
               />
             ))}
@@ -126,171 +140,217 @@ export const PromoCarousel: React.FC<Props> = ({ slides, onPlanPress }) => {
 
 /* ---------------------------------------------------------------- */
 
-const Slide: React.FC<{
+const Ticket: React.FC<{
   slide: CompanySlide;
   width: number;
+  pageColor: string;
   onPlanPress: () => void;
-}> = ({ slide, width, onPlanPress }) => {
+}> = ({ slide, width, pageColor, onPlanPress }) => {
   const tone = toneColors(slide.tone);
   const Icon = companyIcon(slide.icon);
+  const filledIcon = slide.icon === 'star';
+  // Centre of the tear line, from the ticket's left edge.
+  const tearLeft = width - STUB_WIDTH - TEAR_WIDTH / 2;
 
   return (
-    <View style={[styles.slide, { width }]}>
-      <View style={styles.card}>
-        <View style={styles.textCol}>
-          <View style={styles.badge}>
-            <View style={styles.badgeIcon}>
-              <Star
-                size={11}
-                color={Colors.textOnPrimary}
-                fill={Colors.textOnPrimary}
-              />
-            </View>
-            <Text style={styles.badgeText} numberOfLines={1}>
-              {slide.badge}
+    <View style={[styles.ticket, { width }]}>
+      {/* Main part */}
+      <View
+        style={[styles.main, { backgroundColor: tone.solid }]}
+        accessible
+        accessibilityLabel={`${slide.title}. ${slide.text}. ${slide.value} ${slide.unit}.`}
+      >
+        <Text style={styles.tag} numberOfLines={1}>
+          URBAN CRUISE · {slide.tag.toUpperCase()}
+        </Text>
+        <Text style={styles.title} numberOfLines={2}>
+          {slide.title}
+        </Text>
+        <Text style={styles.text} numberOfLines={1}>
+          {slide.text}
+        </Text>
+
+        {slide.showCta ? (
+          <Pressable
+            onPress={onPlanPress}
+            style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
+            accessibilityRole="button"
+            accessibilityLabel="Plan my trip"
+          >
+            <Text style={[styles.ctaText, { color: tone.solid }]}>
+              Plan my trip
             </Text>
-          </View>
-
-          <Text style={styles.title} numberOfLines={3}>
-            {slide.title}
-          </Text>
-          <Text style={styles.text} numberOfLines={2}>
-            {slide.text}
-          </Text>
-
-          {slide.showCta ? (
-            <Pressable
-              onPress={onPlanPress}
-              style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
-              accessibilityRole="button"
-              accessibilityLabel="Plan my trip"
-            >
-              <Text style={styles.ctaText}>Plan my trip</Text>
-              <ArrowRight
-                size={16}
-                color={Colors.textOnPrimary}
-                strokeWidth={2.5}
-              />
-            </Pressable>
-          ) : null}
-        </View>
-
-        <View
-          style={styles.art}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          {slide.image ? (
-            <Image
-              source={slide.image}
-              style={styles.image}
-              resizeMode="contain"
-            />
-          ) : (
-            <View style={[styles.iconBubble, { backgroundColor: tone.bg }]}>
-              <Icon size={54} color={tone.fg} strokeWidth={1.75} />
-            </View>
-          )}
-        </View>
+            <ArrowRight size={15} color={tone.solid} strokeWidth={2.5} />
+          </Pressable>
+        ) : null}
       </View>
+
+      {/* Tear line: white dashes on the ticket colour. */}
+      <View
+        style={[styles.tear, { backgroundColor: tone.solid }]}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        {Array.from({ length: DASH_COUNT }, (_, i) => (
+          <View key={i} style={styles.dash} />
+        ))}
+      </View>
+
+      {/* Stub */}
+      <View
+        style={[styles.stub, { backgroundColor: tone.bg }]}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        <Icon
+          size={28}
+          color={tone.fg}
+          fill={filledIcon ? tone.fg : 'none'}
+          strokeWidth={2}
+        />
+        <Text
+          style={[styles.value, { color: tone.fg }]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+        >
+          {slide.value}
+        </Text>
+        <Text style={[styles.unit, { color: tone.fg }]} numberOfLines={2}>
+          {slide.unit}
+        </Text>
+      </View>
+
+      {/* Punched notches at the top and bottom of the tear line. */}
+      <View
+        pointerEvents="none"
+        style={[
+          styles.notch,
+          styles.notchTop,
+          { left: tearLeft - NOTCH_SIZE / 2, backgroundColor: pageColor },
+        ]}
+      />
+      <View
+        pointerEvents="none"
+        style={[
+          styles.notch,
+          styles.notchBottom,
+          { left: tearLeft - NOTCH_SIZE / 2, backgroundColor: pageColor },
+        ]}
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   viewport: {
-    height: SLIDE_HEIGHT,
-    borderRadius: 20,
+    height: TICKET_HEIGHT,
+  },
+  ticket: {
+    height: TICKET_HEIGHT,
+    flexDirection: 'row',
     overflow: 'hidden',
   },
-  slide: {
-    height: SLIDE_HEIGHT,
-  },
-  card: {
+
+  /* Main part */
+  main: {
     flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.surface,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-    paddingLeft: Spacing.lg,
-    paddingRight: Spacing.sm,
+    borderTopLeftRadius: TICKET_RADIUS,
+    borderBottomLeftRadius: TICKET_RADIUS,
     paddingVertical: Spacing.md,
-  },
-  textCol: {
-    flex: 1,
-    gap: Spacing.xs,
-  },
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 6,
-    backgroundColor: Colors.accentTint,
-    borderRadius: Radius.pill,
-    paddingLeft: 4,
-    paddingRight: Spacing.sm,
-    paddingVertical: 3,
-  },
-  badgeIcon: {
-    width: 18,
-    height: 18,
-    borderRadius: Radius.circle,
-    backgroundColor: Colors.accent,
-    alignItems: 'center',
+    paddingLeft: Spacing.lg,
+    paddingRight: Spacing.md,
     justifyContent: 'center',
   },
-  badgeText: {
+  tag: {
     ...Typography.caption,
-    color: Colors.ongoing,
+    fontSize: 10,
+    lineHeight: 14,
+    letterSpacing: 1,
+    color: Colors.textOnPrimary,
+    opacity: 0.8,
     fontWeight: '700',
   },
   title: {
     ...Typography.subtitle,
     fontSize: 18,
     lineHeight: 23,
-    color: Colors.textPrimary,
+    color: Colors.textOnPrimary,
     fontWeight: '800',
-    marginTop: 2,
+    marginTop: Spacing.sm,
   },
   text: {
     ...Typography.caption,
-    color: Colors.textSecondary,
+    color: Colors.textOnPrimary,
+    opacity: 0.85,
+    marginTop: 2,
   },
   cta: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 6,
-    backgroundColor: Colors.primaryDark,
+    backgroundColor: Colors.surface,
     borderRadius: Radius.pill,
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    marginTop: Spacing.xs,
-    ...Shadows.xs,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 7,
+    marginTop: Spacing.md,
   },
   ctaText: {
     ...Typography.bodySmall,
-    color: Colors.textOnPrimary,
     fontWeight: '700',
   },
-  art: {
-    width: 118,
+
+  /* Tear line */
+  tear: {
+    width: TEAR_WIDTH,
+    alignItems: 'center',
+    justifyContent: 'space-evenly',
+    paddingVertical: NOTCH_SIZE / 2 + 4,
+  },
+  dash: {
+    width: TEAR_WIDTH,
+    height: 6,
+    borderRadius: 1,
+    backgroundColor: 'rgba(255,255,255,0.75)',
+  },
+
+  /* Stub */
+  stub: {
+    width: STUB_WIDTH,
+    borderTopRightRadius: TICKET_RADIUS,
+    borderBottomRightRadius: TICKET_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: Spacing.xs,
   },
-  image: {
-    width: 118,
-    height: 132,
+  value: {
+    ...Typography.title,
+    fontSize: 24,
+    lineHeight: 30,
+    fontWeight: '800',
+    marginTop: Spacing.xs,
   },
-  iconBubble: {
-    width: 104,
-    height: 104,
-    borderRadius: Radius.circle,
-    alignItems: 'center',
-    justifyContent: 'center',
+  unit: {
+    ...Typography.caption,
+    fontWeight: '600',
+    textAlign: 'center',
   },
+
+  /* Notches */
+  notch: {
+    position: 'absolute',
+    width: NOTCH_SIZE,
+    height: NOTCH_SIZE,
+    borderRadius: NOTCH_SIZE / 2,
+  },
+  notchTop: {
+    top: -NOTCH_SIZE / 2,
+  },
+  notchBottom: {
+    bottom: -NOTCH_SIZE / 2,
+  },
+
+  /* Dots */
   dots: {
     flexDirection: 'row',
     justifyContent: 'center',

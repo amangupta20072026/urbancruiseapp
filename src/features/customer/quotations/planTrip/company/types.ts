@@ -21,7 +21,7 @@ import type { ImageSourcePropType } from 'react-native';
 
 /** Icon keys the app knows. Unknown keys fall back to a default. */
 export type CompanyIconKey =
-  // Stats and slides
+  // Slides
   | 'star'
   | 'city'
   | 'company'
@@ -51,36 +51,36 @@ export type CompanyIconKey =
  */
 export type CompanyTone = 'green' | 'amber' | 'blue' | 'orange' | 'purple';
 
-/** Top of the screen: brand line, big title, one-line subtitle. */
+/**
+ * Top of the screen: big title and a one-line subtitle. The brand
+ * name and tagline come from the logo image itself
+ * (ucwithdesignandtext.png), so they are not text fields here.
+ */
 export type CompanyHeader = {
-  brandName: string;
-  /** Hindi tagline under the brand, e.g. "हर सफ़र है खास". */
-  tagline: string;
   title: string;
   subtitle: string;
 };
 
-/** One slide of the promo carousel. */
+/**
+ * One slide of the promo carousel, drawn as a travel ticket:
+ * a coloured main part (tag, title, text, "Plan my trip") and a stub
+ * on the right with the icon, a big value and its unit.
+ */
 export type CompanySlide = {
   id: string;
-  /** Small pill above the title. */
-  badge: string;
+  /** Small caps line at the top, e.g. "Pan-India". */
+  tag: string;
   title: string;
   text: string;
-  /** Picture on the right. When null, `icon` is drawn instead. */
-  image: ImageSourcePropType | null;
+  /** Big number on the stub. Display string, never parsed. */
+  value: string;
+  /** Word under the value, e.g. "cities". */
+  unit: string;
   icon: CompanyIconKey | string;
+  /** Ticket colour. */
   tone: CompanyTone | string;
   /** Show the "Plan my trip" pill on this slide. */
   showCta: boolean;
-};
-
-export type CompanyStat = {
-  /** Display string, e.g. "4000+". Never parsed. */
-  value: string;
-  label: string;
-  icon: CompanyIconKey | string;
-  tone: CompanyTone | string;
 };
 
 export type CompanyStep = {
@@ -141,7 +141,6 @@ export type CompanyClients = {
 export type CompanyProfile = {
   header: CompanyHeader;
   slides: CompanySlide[];
-  stats: CompanyStat[];
   steps: CompanyStep[];
   fleet: {
     title: string;
