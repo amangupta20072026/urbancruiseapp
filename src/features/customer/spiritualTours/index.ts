@@ -14,6 +14,19 @@ export { TourIcon } from './components/TourIcon';
 export { TourThumbnail } from './components/TourThumbnail';
 export { RegionHeader } from './components/RegionHeader';
 export { SpiritualToursList } from './components/SpiritualToursList';
+
+/* ---- Plan a pilgrimage (Spiritual Tours tab on Customer Home) ---- */
+export { PilgrimagePlanner } from './components/PilgrimagePlanner';
+export {
+  YatraFormSheet,
+  type YatraFormSheetHandle,
+} from './components/YatraFormSheet';
+export { submitYatraRequest, useYatraRequests } from './yatra/store';
+export type {
+  CustomerYatraRequest,
+  YatraRequestInput,
+  YatraRequestStatus,
+} from './yatra/types';
 export { SpiritualToursHero, HERO_BG } from './components/SpiritualToursHero';
 
 /* ---- Detail screen ---- */

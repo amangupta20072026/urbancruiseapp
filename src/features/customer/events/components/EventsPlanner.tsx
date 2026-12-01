@@ -7,9 +7,10 @@
  * owns it and passes onPlan).
  *
  *   ┌───────────────────────────────────────┐
- *   │ EVENT TRANSPORT             🎉        │  purple hero
- *   │ Planning an event?                    │
- *   │ We'll move your guests        🚌      │
+ *   │ (✨ Event transport)     · ✦  🎉  ▪ ·  │  lavender card,
+ *   │ Planning an event?        ▪ (events  ✦ │  confetti burst
+ *   │ We'll move your guests       .png)  · │  around the image
+ *   │ Cars, vans and buses…    ·  ▪     ✦   │
  *   │ ( Plan event transport → )            │
  *   └───────────────────────────────────────┘
  *   What's the occasion?
@@ -19,20 +20,27 @@
  *   Why Urban Cruise for events   (2 × 2, brochure features only)
  *   Rather talk to us?        (📞) (💬) (✉)
  *
+ * Card design "B · Confetti burst": light lavender with a thin purple
+ * border, the app's existing events.png on a soft circle, and small
+ * confetti pieces and sparkles drawn with react-native-svg
+ * (decoration only). Matches the cream yatra card on the Spiritual
+ * Tours tab.
+ *
  * Colours: purple (Colors.royal), the Events tab colour.
  * Claims: only the company's brochure features — nothing new.
  * ------------------------------------------------------------------ */
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import {
   ArrowRight,
   BusFront,
   Headset,
   Mail,
   MessageCircle,
-  PartyPopper,
   Phone,
   ReceiptText,
+  Sparkles,
   UserRoundCheck,
 } from 'lucide-react-native';
 
@@ -42,11 +50,24 @@ import type { SupportContactActions } from '@features/customer/quotations';
 import type { EventTypeOption } from '../types';
 import { eventIcon } from './eventIcons';
 
-/* Purple shades for the hero (decorative circles and dark text). */
-const PURPLE_DARK = '#6B21A8';
-const PURPLE_MID = '#9333EA';
-const PURPLE_SOFT = '#E9D5FF';
+const EVENTS_IMAGE = require('@assets/images/events.png');
+
+/* Lavender card palette (Colors.royal #7E22CE is the purple base). */
+const LAVENDER = '#FAF5FF';
+const LAVENDER_BORDER = '#E9D5FF';
+const TITLE_PURPLE = '#3B0764';
+const TEXT_PURPLE = '#6B21A8';
 const PURPLE_BORDER = '#EADCF8';
+
+/* Confetti colours. */
+const CONFETTI_PURPLE = '#A855F7';
+const CONFETTI_AMBER = '#F59E0B';
+const CONFETTI_GREEN = '#22C55E';
+const CONFETTI_PINK = '#EC4899';
+const SPARKLE_GOLD = '#FBBF24';
+const SPARKLE_LILAC = '#C084FC';
+
+const IMAGE_SIZE = 84;
 
 type Props = {
   eventTypes: readonly EventTypeOption[];
@@ -114,29 +135,77 @@ export const EventsPlanner: React.FC<Props> = ({
 
   return (
     <View style={styles.wrap}>
-      {/* ── Hero ───────────────────────────────────────── */}
+      {/* ── Hero card ──────────────────────────────────── */}
       <View style={styles.hero}>
+        {/* Confetti burst + image — decoration only. */}
         <View
-          style={StyleSheet.absoluteFill}
+          style={styles.burst}
           pointerEvents="none"
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          <View style={[styles.circle, styles.circleTop]} />
-          <View style={[styles.circle, styles.circleBottom]} />
-          <View style={styles.heroIconTop}>
-            <PartyPopper
-              size={44}
-              color={Colors.royalTint}
-              strokeWidth={1.75}
+          <Svg width={170} height={160} viewBox="0 0 170 160">
+            <Circle cx={100} cy={80} r={56} fill={Colors.royalTint} />
+            <Rect
+              x={40}
+              y={22}
+              width={8}
+              height={4}
+              rx={2}
+              fill={CONFETTI_PURPLE}
+              transform="rotate(30 44 24)"
             />
-          </View>
-          <View style={styles.heroIconBottom}>
-            <BusFront size={34} color={PURPLE_SOFT} strokeWidth={1.75} />
-          </View>
+            <Rect
+              x={150}
+              y={30}
+              width={9}
+              height={4}
+              rx={2}
+              fill={CONFETTI_AMBER}
+              transform="rotate(-25 154 32)"
+            />
+            <Rect
+              x={56}
+              y={128}
+              width={9}
+              height={4}
+              rx={2}
+              fill={CONFETTI_GREEN}
+              transform="rotate(20 60 130)"
+            />
+            <Rect
+              x={154}
+              y={120}
+              width={8}
+              height={4}
+              rx={2}
+              fill={CONFETTI_PINK}
+              transform="rotate(-40 158 122)"
+            />
+            <Circle cx={34} cy={70} r={3} fill={CONFETTI_AMBER} />
+            <Circle cx={160} cy={76} r={3} fill={CONFETTI_PURPLE} />
+            <Circle cx={120} cy={14} r={2.5} fill={CONFETTI_GREEN} />
+            <Circle cx={96} cy={146} r={2.5} fill={CONFETTI_PINK} />
+            <Path
+              d="M 70 40 l 4 8 l 8 4 l -8 4 l -4 8 l -4 -8 l -8 -4 l 8 -4 Z"
+              fill={SPARKLE_GOLD}
+            />
+            <Path
+              d="M 140 100 l 3 6 l 6 3 l -6 3 l -3 6 l -3 -6 l -6 -3 l 6 -3 Z"
+              fill={SPARKLE_LILAC}
+            />
+          </Svg>
+          <Image
+            source={EVENTS_IMAGE}
+            style={styles.image}
+            resizeMode="contain"
+          />
         </View>
 
-        <Text style={styles.heroTag}>EVENT TRANSPORT</Text>
+        <View style={styles.pill}>
+          <Sparkles size={12} color={Colors.royal} strokeWidth={2.25} />
+          <Text style={styles.pillText}>Event transport</Text>
+        </View>
         <Text style={styles.heroTitle} accessibilityRole="header">
           Planning an event? We'll move your guests
         </Text>
@@ -150,7 +219,11 @@ export const EventsPlanner: React.FC<Props> = ({
           accessibilityLabel="Plan event transport"
         >
           <Text style={styles.heroCtaText}>Plan event transport</Text>
-          <ArrowRight size={16} color={PURPLE_DARK} strokeWidth={2.5} />
+          <ArrowRight
+            size={16}
+            color={Colors.textOnPrimary}
+            strokeWidth={2.5}
+          />
         </Pressable>
       </View>
 
@@ -257,69 +330,67 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.xl,
   },
 
-  /* Hero */
+  /* Hero card */
   hero: {
-    backgroundColor: Colors.royal,
-    borderRadius: 22,
+    backgroundColor: LAVENDER,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: LAVENDER_BORDER,
     padding: Spacing.lg,
     overflow: 'hidden',
+    minHeight: 160,
   },
-  circle: {
+  burst: {
     position: 'absolute',
-    borderRadius: Radius.circle,
+    right: 0,
+    top: 0,
+    width: 170,
+    height: 160,
   },
-  circleTop: {
-    width: 130,
-    height: 130,
-    right: -30,
-    top: -34,
-    backgroundColor: PURPLE_MID,
-  },
-  circleBottom: {
-    width: 96,
-    height: 96,
-    right: 36,
-    bottom: -40,
-    backgroundColor: PURPLE_DARK,
-  },
-  heroIconTop: {
+  image: {
     position: 'absolute',
-    right: 18,
-    top: 18,
+    // Centred on the soft circle (cx 100, cy 80 in the drawing).
+    left: 100 - IMAGE_SIZE / 2,
+    top: 80 - IMAGE_SIZE / 2,
+    width: IMAGE_SIZE,
+    height: IMAGE_SIZE,
   },
-  heroIconBottom: {
-    position: 'absolute',
-    right: 64,
-    bottom: 14,
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 5,
+    backgroundColor: Colors.royalTint,
+    borderRadius: Radius.pill,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 3,
   },
-  heroTag: {
+  pillText: {
     ...Typography.caption,
-    fontSize: 11,
-    letterSpacing: 1,
-    color: PURPLE_SOFT,
+    color: Colors.royal,
     fontWeight: '700',
   },
   heroTitle: {
     ...Typography.subtitle,
-    fontSize: 20,
-    lineHeight: 26,
-    color: Colors.textOnPrimary,
+    fontSize: 19,
+    lineHeight: 25,
+    color: TITLE_PURPLE,
     fontWeight: '800',
-    marginTop: Spacing.xs,
-    maxWidth: '72%',
+    marginTop: Spacing.sm,
+    maxWidth: '60%',
   },
   heroText: {
     ...Typography.caption,
-    color: PURPLE_SOFT,
+    color: TEXT_PURPLE,
     marginTop: 4,
-    maxWidth: '72%',
+    maxWidth: '60%',
   },
   heroCta: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 6,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.royal,
     borderRadius: Radius.pill,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
@@ -327,7 +398,7 @@ const styles = StyleSheet.create({
   },
   heroCtaText: {
     ...Typography.bodySmall,
-    color: PURPLE_DARK,
+    color: Colors.textOnPrimary,
     fontWeight: '700',
   },
 

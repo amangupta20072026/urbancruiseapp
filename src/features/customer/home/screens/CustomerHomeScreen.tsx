@@ -14,9 +14,11 @@
  * The switcher is a real tab bar. Tapping a tile highlights it and
  * swaps the content below, inside Home — no screen is pushed.
  *   Vehicle Rental  → the layout below (hero card, trips, fleet)
- *   Spiritual Tours → SpiritualToursList (the "Talk to a Travel
- *                     Advisor" button lives on each tour's detail
- *                     screen, not here)
+ *   Spiritual Tours → PilgrimagePlanner ("Plan my yatra" card with
+ *                     Call / WhatsApp; its form is YatraFormSheet,
+ *                     owned by this screen) above SpiritualToursList.
+ *                     The "Talk to a Travel Advisor" button lives on
+ *                     each tour's detail screen.
  *   Events          → EventsPlanner (plan event transport); its
  *                     form is EventFormSheet, owned by this screen
  * On a tab change, if the user had scrolled past the greeting, the
@@ -93,8 +95,11 @@ import { AppHeader, SafeScreen, ErrorView } from '@shared/components';
 import { Colors, Radius, Spacing, Typography } from '@theme';
 import type { BrochureEntry } from '@features/customer/brochures';
 import {
+  PilgrimagePlanner,
   SpiritualToursList,
   useSpiritualTours,
+  YatraFormSheet,
+  type YatraFormSheetHandle,
 } from '@features/customer/spiritualTours';
 
 import {
@@ -248,7 +253,21 @@ const CustomerHomeScreen: React.FC = () => {
       "Hi Urban Cruise,\n\nI'd like to plan transport for an event.\n\nThanks.",
   });
 
-  /* -------- Spiritual Tours tab -------- */
+  /* -------- Spiritual Tours tab --------
+   * "Plan my yatra" enquiry (dummy data). The form sheet lives here so
+   * it can open over Home; the tab content only asks to open it. */
+  const yatraFormRef = useRef<YatraFormSheetHandle>(null);
+  const openYatraForm = useCallback(() => {
+    yatraFormRef.current?.present();
+  }, []);
+  const yatraContact = useSupportContact({
+    analyticsEvent: 'spiritual_tours.contact',
+    whatsappMessage: "Hi Urban Cruise, I'd like to plan a spiritual tour.",
+    emailSubject: 'Spiritual tour enquiry',
+    emailBody:
+      "Hi Urban Cruise,\n\nI'd like to plan a spiritual tour.\n\nThanks.",
+  });
+
   const tours = useSpiritualTours();
 
   // Own flag for the pull spinner: the query's isRefetching is also
@@ -401,6 +420,7 @@ const CustomerHomeScreen: React.FC = () => {
       case 'spiritual_tour':
         return (
           <View style={styles.toursWrap}>
+            <PilgrimagePlanner onPlan={openYatraForm} contact={yatraContact} />
             <SpiritualToursList />
           </View>
         );
@@ -473,6 +493,7 @@ const CustomerHomeScreen: React.FC = () => {
       </View>
 
       <EventFormSheet ref={eventFormRef} eventTypes={MOCK_EVENT_TYPES} />
+      <YatraFormSheet ref={yatraFormRef} contact={yatraContact} />
 
       <WelcomeOverlay
         visible={pendingWelcome}

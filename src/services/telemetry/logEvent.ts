@@ -99,6 +99,14 @@ export type EventName =
   // screen besides opening a tour, so this against
   // 'home.spiritual_tours_opened' is the whole funnel.
   | 'spiritual_tours.advisor_called'
+  // "Plan my yatra" form opened from the Spiritual Tours tab on Home.
+  | 'spiritual_tours.yatra_form_opened'
+  // A yatra enquiry was sent. Properties: { tourId, travellers } —
+  // tourId is 'help_me_choose' when no tour was picked.
+  | 'spiritual_tours.yatra_enquiry_sent'
+  // Call / WhatsApp tapped on the Spiritual Tours tab instead of the
+  // form. Properties: { channel } — 'call' | 'whatsapp'.
+  | 'spiritual_tours.contact'
   // REMOVED: 'spiritual_tours.quotation_requested', '.save_toggled',
   // '.shared' and '.help_tapped' belonged to the detail screen's old
   // Enquire / Book Now button, heart, share icon and Need Help block,

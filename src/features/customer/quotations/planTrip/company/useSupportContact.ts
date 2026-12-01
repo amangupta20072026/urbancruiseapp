@@ -3,7 +3,8 @@
  * useSupportContact — Call / WhatsApp / Email instead of a form
  * ------------------------------------------------------------------
  * For customers who would rather talk than fill a form. Used by Plan
- * a Trip and by the Events tab on Home (exported from the quotations
+ * a Trip and by the Events and Spiritual Tours tabs on Home (exported
+ * from the quotations
  * feature). Uses the support contacts the app already gets from
  * /config/app (appConfig.support), so changing them in the backend
  * changes them here with no app update.
@@ -31,7 +32,10 @@ export type SupportContactActions = {
 
 export type SupportContactOptions = {
   /** Analytics event sent with { channel }. */
-  analyticsEvent?: 'plan_trip.contact' | 'events.contact';
+  analyticsEvent?:
+    | 'plan_trip.contact'
+    | 'events.contact'
+    | 'spiritual_tours.contact';
   whatsappMessage?: string;
   emailSubject?: string;
   emailBody?: string;
