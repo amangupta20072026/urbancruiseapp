@@ -3,6 +3,7 @@
  * PlanTripHeader — top of Plan a Trip ("Brand swoosh" design)
  * ------------------------------------------------------------------
  *   (←)          [ Urban Cruise logo ]          (🎧)
+ *        [India's|Most Preferred|Vehicle Rental Company]  ← animated
  *
  *   Plan a Trip                      ╲ orange / yellow
  *   Discover. Travel. Experience.     ╲ swoosh
@@ -32,6 +33,7 @@ import { ArrowLeft, Headset } from 'lucide-react-native';
 import { Colors, Radius, Spacing, Typography } from '@theme';
 
 import type { CompanyHeader } from '../company';
+import { PreferredBadge } from './PreferredBadge';
 
 /** Header background — also used for the status bar area. */
 export const HEADER_BG = '#F6FBF6';
@@ -54,7 +56,7 @@ const LOGO = require('@assets/images/ucwithdesignandtext.png');
 const LOGO_IMAGE_SIZE = 1280;
 const LOGO_BOX = { x: 130, y: 301, width: 1019, height: 678 };
 /** Height the logo part is shown at, in points. */
-const LOGO_HEIGHT = 64;
+const LOGO_HEIGHT = 88;
 const LOGO_SCALE = LOGO_HEIGHT / LOGO_BOX.height;
 const BUTTON_SIZE = 40;
 
@@ -147,6 +149,11 @@ export const PlanTripHeader: React.FC<Props> = ({ header, onBack, onCall }) => (
       )}
     </View>
 
+    {/* "India's | Most Preferred | Vehicle Rental Company" — animated. */}
+    <View style={styles.badge}>
+      <PreferredBadge />
+    </View>
+
     <View style={styles.titleBlock}>
       <Text style={styles.title} accessibilityRole="header">
         {header.title}
@@ -194,6 +201,9 @@ const styles = StyleSheet.create({
     top: -LOGO_BOX.y * LOGO_SCALE,
     width: LOGO_IMAGE_SIZE * LOGO_SCALE,
     height: LOGO_IMAGE_SIZE * LOGO_SCALE,
+  },
+  badge: {
+    marginTop: Spacing.sm,
   },
   titleBlock: {
     marginTop: Spacing.md,

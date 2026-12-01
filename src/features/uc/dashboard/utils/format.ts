@@ -6,25 +6,9 @@
 
 import type { Money } from '@app-types/currency';
 
-/** The date card's lines, e.g. { day: '11', monthYear: 'Aug 2025',
- *  weekdayShort: 'Mon', weekday: 'Monday' }. The card shows the short
- *  weekday (to stay compact); screen readers get the full one. */
-export function dateCardParts(now: Date): {
-  day: string;
-  monthYear: string;
-  weekdayShort: string;
-  weekday: string;
-} {
-  return {
-    day: String(now.getDate()),
-    monthYear: now.toLocaleDateString('en-GB', {
-      month: 'short',
-      year: 'numeric',
-    }),
-    weekdayShort: now.toLocaleDateString('en-GB', { weekday: 'short' }),
-    weekday: now.toLocaleDateString('en-GB', { weekday: 'long' }),
-  };
-}
+// dateCardParts moved to the shared DateCard
+// (features/shared/components/DateCard), used by UC, Vendor and
+// Customer greetings.
 
 /** Parses a local 'YYYY-MM-DD' day without the UTC shift that
  *  `new Date('YYYY-MM-DD')` applies. */

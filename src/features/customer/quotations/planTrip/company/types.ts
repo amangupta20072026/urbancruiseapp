@@ -128,6 +128,11 @@ export type CompanySocial = {
   value: string;
   /** e.g. "Reviews", "Followers". */
   label: string;
+  /**
+   * Public page opened on tap (https). Null = not tappable. Android
+   * and iOS open the platform's app when it is installed.
+   */
+  url: string | null;
 };
 
 export type CompanyClients = {

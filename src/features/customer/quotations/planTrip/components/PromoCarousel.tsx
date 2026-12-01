@@ -3,9 +3,9 @@
  * PromoCarousel — swipeable "travel ticket" slides
  * ------------------------------------------------------------------
  *   ┌──────────────────────────────┬ ─ ┬───────────┐
- *   │ URBAN CRUISE · PAN-INDIA     ╎   │    📍     │
- *   │ Now in 21 cities             ╎   │    21     │
- *   │ From Delhi to Kochi          ╎   │  cities   │
+ *   │ PAN-INDIA                    ╎   │    🏢     │
+ *   │ We're where you travel       ╎   │    21     │
+ *   │ Delhi, Mumbai, Bengaluru…    ╎   │  cities   │
  *   │ ( Plan my trip → )           ╎   │           │
  *   └──────────────────────────────┴ ◡ ┴───────────┘
  *        main part (tone.solid)   tear   stub (tone.bg)
@@ -14,6 +14,8 @@
  * - Each slide is one ticket: a coloured main part, a dashed tear
  *   line with two punched notches, and a stub with the slide's icon,
  *   big value and unit. Colour comes from the slide's tone.
+ * - Content rule: the stub carries the number; the title gives a
+ *   reason to book and does not repeat the number.
  * - The tear line is a column of small white dashes (a dashed
  *   single-side border renders badly on Android). The notches are
  *   circles in the page colour (`pageColor`), so they look punched.
@@ -161,7 +163,7 @@ const Ticket: React.FC<{
         accessibilityLabel={`${slide.title}. ${slide.text}. ${slide.value} ${slide.unit}.`}
       >
         <Text style={styles.tag} numberOfLines={1}>
-          URBAN CRUISE · {slide.tag.toUpperCase()}
+          {slide.tag.toUpperCase()}
         </Text>
         <Text style={styles.title} numberOfLines={2}>
           {slide.title}

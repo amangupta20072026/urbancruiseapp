@@ -21,7 +21,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Colors, Spacing, Typography } from '@theme';
-import { DateCard } from '@features/uc/dashboard/components/DateCard';
+import { DateCard } from '@shared/components';
 
 import { vendorGreetingLine } from '../utils/dashboard';
 

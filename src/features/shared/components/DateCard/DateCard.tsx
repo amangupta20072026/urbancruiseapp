@@ -1,6 +1,6 @@
 /**
  * ------------------------------------------------------------------
- * DateCard — today's date chip beside the dashboard greeting
+ * DateCard — today's date chip beside a greeting
  * ------------------------------------------------------------------
  *   ┌──────────────┐
  *   │ (📅) 11      │
@@ -8,11 +8,12 @@
  *   │      Mon     │
  *   └──────────────┘
  *
- * Shared by the UC and Vendor dashboard greetings, so both show the
- * date the same way. The date comes from the device clock (`now`),
- * so it is always today's, in the user's time zone. Display only —
- * not a button. Compact on purpose: every point it gives up goes to
- * the greeting beside it. Screen readers get the full weekday.
+ * Shared by the UC dashboard, the Vendor dashboard and Customer Home
+ * greetings, so all of them show the date the same way. The date
+ * comes from the device clock (`now`), so it is always today's, in
+ * the user's time zone. Display only — not a button. Compact on
+ * purpose: every point it gives up goes to the greeting beside it.
+ * Screen readers get the full weekday.
  * ------------------------------------------------------------------
  */
 
@@ -22,7 +23,25 @@ import { CalendarCheck } from 'lucide-react-native';
 
 import { Colors, Radius, Spacing, Typography } from '@theme';
 
-import { dateCardParts } from '../utils/format';
+/** The date card's lines, e.g. { day: '11', monthYear: 'Aug 2025',
+ *  weekdayShort: 'Mon', weekday: 'Monday' }. The card shows the short
+ *  weekday (to stay compact); screen readers get the full one. */
+export function dateCardParts(now: Date): {
+  day: string;
+  monthYear: string;
+  weekdayShort: string;
+  weekday: string;
+} {
+  return {
+    day: String(now.getDate()),
+    monthYear: now.toLocaleDateString('en-GB', {
+      month: 'short',
+      year: 'numeric',
+    }),
+    weekdayShort: now.toLocaleDateString('en-GB', { weekday: 'short' }),
+    weekday: now.toLocaleDateString('en-GB', { weekday: 'long' }),
+  };
+}
 
 type Props = {
   now: Date;

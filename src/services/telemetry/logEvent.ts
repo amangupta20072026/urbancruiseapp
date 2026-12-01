@@ -131,6 +131,9 @@ export type EventName =
   // The customer chose to talk instead of filling the form.
   // Properties: { channel } — 'call' | 'whatsapp' | 'email'.
   | 'plan_trip.contact'
+  // A social icon in "Loved by travellers" was tapped.
+  // Properties: { platform } — 'facebook' | 'instagram' | …
+  | 'plan_trip.social_opened'
 
   // ── Events tab (Customer Home) ────────────────────────
   // The event transport form was opened. Properties: { eventType }

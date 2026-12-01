@@ -28,7 +28,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Colors, Spacing, Typography } from '@theme';
 
 import { ucGreetingLine } from '../utils/salutation';
-import { DateCard } from './DateCard';
+import { DateCard } from '@shared/components';
 
 type Props = {
   name: string;
