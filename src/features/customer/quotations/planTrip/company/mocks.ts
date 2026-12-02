@@ -6,6 +6,9 @@
  * (why_choose_us.png, Pan-India Service.png, vehicle page.png) and
  * the Rate Quote document. Numbers confirmed by the product owner
  * (29 Nov 2026): 4000+ Google reviews, 21 cities, 500+ companies.
+ * Office addresses, phones and emails from the company letterhead and
+ * website, confirmed by the product owner (1 Dec 2026): Mumbai is the
+ * head office; Delhi PIN is 201010.
  *
  * Replace with the backend response when GET /config/company-profile
  * exists (see useCompanyProfile). Keep the shape in types.ts.
@@ -235,6 +238,41 @@ export const MOCK_COMPANY_PROFILE: CompanyProfile = {
         value: '1000+',
         label: 'Subscribers',
         url: 'https://www.youtube.com/@urbancruise7406',
+      },
+    ],
+  },
+
+  offices: {
+    title: 'Our offices',
+    subtitle: 'Visit us or reach the team near you',
+    items: [
+      {
+        id: 'delhi',
+        city: 'Delhi NCR',
+        area: 'Vaishali, Ghaziabad',
+        address:
+          '3rd Floor, Mahalaxmi Plaza, Sector 3, Vaishali, Ghaziabad, UP 201010',
+        isHeadOffice: false,
+        phones: ['+91 93240 48224'],
+        email: 'delhi@urbancruise.in',
+        website: 'https://www.urbancruise.in/delhi',
+        mapQuery:
+          'Mahalaxmi Plaza, Sector 3, Vaishali, Ghaziabad, Uttar Pradesh 201010',
+        tone: 'green',
+      },
+      {
+        id: 'mumbai',
+        city: 'Mumbai',
+        area: 'Kandivali East',
+        address:
+          'B-203, Laxmi Sadan, Thakur Village, Kandivali East, Mumbai 400101',
+        isHeadOffice: true,
+        phones: ['+91 83696 81231', '+91 89289 46056'],
+        email: 'booking@urbancruise.in',
+        website: null,
+        mapQuery:
+          'Laxmi Sadan, Thakur Village, Kandivali East, Mumbai, Maharashtra 400101',
+        tone: 'amber',
       },
     ],
   },

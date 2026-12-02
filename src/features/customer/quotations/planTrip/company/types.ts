@@ -135,6 +135,39 @@ export type CompanySocial = {
   url: string | null;
 };
 
+/**
+ * One company office, shown as a card in "Our offices".
+ * Every contact field is optional (null / empty) so a future backend
+ * can send an office without, say, an email; the button just hides.
+ */
+export type CompanyOffice = {
+  id: string;
+  /** Big line on the card, e.g. "Mumbai". */
+  city: string;
+  /** Small line under the city, e.g. "Kandivali East". */
+  area: string;
+  /** Full postal address, shown as written. */
+  address: string;
+  /** Shows a small "Head office" tag on the card. */
+  isHeadOffice: boolean;
+  /**
+   * Display strings, e.g. "+91 93240 48224". One number calls
+   * straight away; two or more ask which number to call (Android
+   * shows at most 2, so keep it to 2).
+   */
+  phones: string[];
+  email: string | null;
+  /** Office web page (https). Null hides the link. */
+  website: string | null;
+  /**
+   * What Google Maps searches for on "Directions". Usually the
+   * address; can be a place name or "lat,lng" for a precise pin.
+   */
+  mapQuery: string;
+  /** Colour of the office icon. */
+  tone: CompanyTone | string;
+};
+
 export type CompanyClients = {
   headline: string;
   /** One image holding the client logos in a row. Null hides it. */
@@ -170,6 +203,11 @@ export type CompanyProfile = {
   social: {
     title: string;
     items: CompanySocial[];
+  };
+  offices: {
+    title: string;
+    subtitle: string;
+    items: CompanyOffice[];
   };
   clients: CompanyClients;
 };

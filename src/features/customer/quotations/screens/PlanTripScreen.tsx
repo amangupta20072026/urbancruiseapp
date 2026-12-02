@@ -16,6 +16,8 @@
  *   FleetSection      — 3 × 2 grid, "Explore all" → fleet sheet
  *   FeaturesCarousel  — "Why Urban Cruise", swiped sideways
  *   CitiesSection     — 5 cities, "View all" → cities sheet
+ *   OfficesSection    — Delhi NCR + Mumbai (head office) cards with
+ *                       Directions / Call / Email
  *   SocialRow         — social numbers in one card
  *   TrustedLogos      — client logos sliding sideways
  *   [Floating pill: Plan my trip] over a faint skyline
@@ -28,7 +30,8 @@
  * entry point opens this screen without changes.
  *
  * DATA (dummy for now):
- *   - Company content: useCompanyProfile → MOCK_COMPANY_PROFILE.
+ *   - Company content (incl. offices): useCompanyProfile →
+ *     MOCK_COMPANY_PROFILE.
  *   - Trip types + submit: MOCK_PLAN_TRIP_TYPES + in-memory store.
  *   - Call / WhatsApp / Email: the support contacts the app already
  *     gets from /config/app (real, not dummy).
@@ -77,6 +80,7 @@ import {
   HEADER_BG,
   PlanTripHeader,
 } from '../planTrip/components/PlanTripHeader';
+import { OfficesSection } from '../planTrip/components/OfficesSection';
 import { PromoCarousel } from '../planTrip/components/PromoCarousel';
 import { SocialRow } from '../planTrip/components/SocialRow';
 import { TalkToUsCard } from '../planTrip/components/TalkToUsCard';
@@ -170,6 +174,9 @@ const PlanTripScreen: React.FC = () => {
 
               <View style={styles.gap} />
               <CitiesSection cities={profile.cities} onViewAll={onViewCities} />
+
+              <View style={styles.gap} />
+              <OfficesSection offices={profile.offices} />
 
               <View style={styles.gap} />
               <SocialRow social={profile.social} />
