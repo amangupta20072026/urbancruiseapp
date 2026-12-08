@@ -1,13 +1,14 @@
 /**
  * SectionHeading — title above a Plan a Trip section, with an
  * optional action link on the right ("Explore all →"). One place for
- * the spacing and type scale, so every section lines up.
+ * the spacing and type scale, so every section lines up. A short
+ * green bar before the title marks each section start.
  */
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowRight } from 'lucide-react-native';
 
-import { Colors, Spacing, Typography } from '@theme';
+import { Colors, Radius, Spacing, Typography } from '@theme';
 
 type Props = {
   title: string;
@@ -21,9 +22,16 @@ export const SectionHeading: React.FC<Props> = ({
   onActionPress,
 }) => (
   <View style={styles.row}>
-    <Text style={styles.title} accessibilityRole="header">
-      {title}
-    </Text>
+    <View style={styles.titleRow}>
+      <View
+        style={styles.accent}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      />
+      <Text style={styles.title} accessibilityRole="header">
+        {title}
+      </Text>
+    </View>
     {actionLabel && onActionPress ? (
       <Pressable
         onPress={onActionPress}
@@ -45,6 +53,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: Spacing.md,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    flexShrink: 1,
+  },
+  accent: {
+    width: 4,
+    height: 18,
+    borderRadius: Radius.xs,
+    backgroundColor: Colors.primary,
   },
   title: {
     ...Typography.subtitle,

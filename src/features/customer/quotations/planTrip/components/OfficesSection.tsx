@@ -49,6 +49,8 @@ import { logEvent } from '@services/telemetry';
 import { toast } from '@services/toast';
 import { Colors, Radius, Spacing, Typography } from '@theme';
 
+import { cardSurface, iconTile } from '../cardStyle';
+
 import type { CompanyOffice, CompanyProfile } from '../company';
 import { toneColors } from './companyTones';
 import { SectionHeading } from './SectionHeading';
@@ -57,8 +59,8 @@ type Props = {
   offices: CompanyProfile['offices'];
 };
 
-const ICON_CIRCLE = 40;
-const BUTTON_HEIGHT = 38;
+const ICON_TILE = 44;
+const BUTTON_HEIGHT = 40;
 
 const EMAIL_SUBJECT = 'Trip enquiry';
 const EMAIL_BODY = "Hi Urban Cruise,\n\nI'd like to plan a trip.\n\nThanks.";
@@ -153,8 +155,8 @@ const OfficeCard: React.FC<{ office: CompanyOffice }> = ({ office }) => {
     <View style={styles.card}>
       {/* Header: icon, city / area, Head office tag */}
       <View style={styles.headerRow}>
-        <View style={[styles.iconCircle, { backgroundColor: tone.bg }]}>
-          <Building2 size={20} color={tone.fg} strokeWidth={2} />
+        <View style={[styles.iconTile, { backgroundColor: tone.bg }]}>
+          <Building2 size={22} color={tone.fg} strokeWidth={2} />
         </View>
         <View style={styles.titleBox}>
           <Text
@@ -175,39 +177,43 @@ const OfficeCard: React.FC<{ office: CompanyOffice }> = ({ office }) => {
         ) : null}
       </View>
 
-      {/* Address */}
-      <View style={styles.infoRow}>
-        <MapPin
-          size={16}
-          color={Colors.textSecondary}
-          strokeWidth={2}
-          style={styles.infoIcon}
-        />
-        <Text style={styles.address} selectable>
-          {office.address}
-        </Text>
-      </View>
-
-      {/* Website */}
-      {website ? (
-        <Pressable
-          onPress={onWebsite}
-          style={({ pressed }) => [styles.infoRow, pressed && styles.pressed]}
-          hitSlop={6}
-          accessibilityRole="link"
-          accessibilityLabel={`${office.city} web page, ${displayUrl(website)}`}
-        >
-          <Globe
+      {/* Address and web page, in a soft inset panel */}
+      <View style={styles.infoBox}>
+        <View style={styles.infoRow}>
+          <MapPin
             size={16}
-            color={Colors.completed}
+            color={Colors.textSecondary}
             strokeWidth={2}
             style={styles.infoIcon}
           />
-          <Text style={styles.link} numberOfLines={1}>
-            {displayUrl(website)}
+          <Text style={styles.address} selectable>
+            {office.address}
           </Text>
-        </Pressable>
-      ) : null}
+        </View>
+
+        {/* Website */}
+        {website ? (
+          <Pressable
+            onPress={onWebsite}
+            style={({ pressed }) => [styles.infoRow, pressed && styles.pressed]}
+            hitSlop={6}
+            accessibilityRole="link"
+            accessibilityLabel={`${office.city} web page, ${displayUrl(
+              website,
+            )}`}
+          >
+            <Globe
+              size={16}
+              color={Colors.completed}
+              strokeWidth={2}
+              style={styles.infoIcon}
+            />
+            <Text style={styles.link} numberOfLines={1}>
+              {displayUrl(website)}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
 
       {/* Buttons */}
       <View style={styles.buttonRow}>
@@ -304,23 +310,23 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   card: {
-    backgroundColor: Colors.surface,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-    padding: Spacing.md,
+    ...cardSurface,
+    padding: Spacing.lg,
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.sm,
+    gap: Spacing.md,
   },
-  iconCircle: {
-    width: ICON_CIRCLE,
-    height: ICON_CIRCLE,
-    borderRadius: Radius.circle,
-    alignItems: 'center',
-    justifyContent: 'center',
+  iconTile: {
+    ...iconTile(ICON_TILE),
+  },
+  infoBox: {
+    backgroundColor: Colors.backgroundSecondary,
+    borderRadius: Radius.lg,
+    paddingHorizontal: Spacing.md,
+    paddingBottom: Spacing.md,
+    marginTop: Spacing.md,
   },
   titleBox: {
     flex: 1,
@@ -343,7 +349,7 @@ const styles = StyleSheet.create({
   hoText: {
     ...Typography.caption,
     fontSize: 11,
-    color: '#B45309',
+    color: Colors.pendingDark,
     fontWeight: '800',
   },
   infoRow: {
@@ -374,7 +380,7 @@ const styles = StyleSheet.create({
   button: {
     flex: 1,
     height: BUTTON_HEIGHT,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

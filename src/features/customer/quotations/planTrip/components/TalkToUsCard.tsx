@@ -6,9 +6,12 @@
  *
  *   variant="card"  (company page, after the trust stats)
  *     ┌──────────────────────────────────────┐
- *     │ (🎧) Prefer to talk to us?            │
+ *     │ [🎧] Prefer to talk to us?            │
  *     │      Our travel experts are happy…   │
- *     │ (📞 Call) (💬 WhatsApp) (✉ Email)     │
+ *     │ ┌────────┐ ┌────────┐ ┌────────┐     │
+ *     │ │   📞   │ │   💬   │ │   ✉    │     │
+ *     │ │  Call  │ │WhatsApp│ │ Email  │     │
+ *     │ └────────┘ └────────┘ └────────┘     │
  *     └──────────────────────────────────────┘
  *
  *   variant="compact"  (top of the form sheet)
@@ -23,6 +26,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Headset, Mail, MessageCircle, Phone } from 'lucide-react-native';
 
 import { Colors, Radius, Spacing, Typography } from '@theme';
+
+import { cardSurface, iconTile } from '../cardStyle';
 
 import type { SupportContactActions } from '../company';
 
@@ -109,7 +114,7 @@ export const TalkToUsCard: React.FC<Props> = ({
     <View style={styles.card}>
       <View style={styles.headRow}>
         <View style={styles.avatar}>
-          <Headset size={22} color={Colors.primaryDark} strokeWidth={2} />
+          <Headset size={24} color={Colors.primaryDark} strokeWidth={2} />
         </View>
         <View style={styles.headText}>
           <Text style={styles.title} accessibilityRole="header">
@@ -134,7 +139,7 @@ export const TalkToUsCard: React.FC<Props> = ({
             accessibilityRole="button"
             accessibilityLabel={label}
           >
-            <Icon size={17} color={color} strokeWidth={2.25} />
+            <Icon size={22} color={color} strokeWidth={2.25} />
             <Text style={[styles.buttonText, { color }]} numberOfLines={1}>
               {label}
             </Text>
@@ -148,11 +153,8 @@ export const TalkToUsCard: React.FC<Props> = ({
 const styles = StyleSheet.create({
   /* Card */
   card: {
-    backgroundColor: Colors.surface,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-    padding: Spacing.md,
+    ...cardSurface,
+    padding: Spacing.lg,
   },
   headRow: {
     flexDirection: 'row',
@@ -160,12 +162,8 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   avatar: {
-    width: 46,
-    height: 46,
-    borderRadius: Radius.circle,
+    ...iconTile(48),
     backgroundColor: Colors.primaryTint,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   headText: {
     flex: 1,
@@ -183,16 +181,16 @@ const styles = StyleSheet.create({
   buttonRow: {
     flexDirection: 'row',
     gap: Spacing.sm,
-    marginTop: Spacing.md,
+    marginTop: Spacing.lg,
   },
   button: {
     flex: 1,
-    height: 44,
-    borderRadius: Radius.pill,
-    flexDirection: 'row',
+    minHeight: 72,
+    borderRadius: Radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
+    paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.xs,
   },
   buttonText: {

@@ -3,10 +3,14 @@
  * FleetSection — "Our fleet" grid + "Explore all"
  * ------------------------------------------------------------------
  *   Our fleet                        Explore all →
- *   [🚗 Cars]   [🚙 SUVs]     [💎 Luxury]
- *   [🚐 Traveller] [🚌 Mini Bus] [🚍 Buses]
+ *   ┌────────┐  ┌────────┐  ┌────────┐
+ *   │  [🚗]  │  │  [🚙]  │  │  [💎]  │
+ *   │  Cars  │  │  SUVs  │  │ Luxury │
+ *   └────────┘  └────────┘  └────────┘
+ *   (second row: Traveller, Mini Bus, Buses)
  *
- * Three tiles per row (profile.fleet.featured). "Explore all" opens
+ * Three tiles per row (profile.fleet.featured), each an icon holder
+ * above the name. "Explore all" opens
  * the full grouped list (FleetGroupsList) in a sheet — the screen
  * owns the sheet and passes onExplore. Browse-only; no prices.
  *
@@ -17,6 +21,8 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Colors, Radius, Spacing, Typography } from '@theme';
+
+import { iconTile, tileSurface } from '../cardStyle';
 
 import type { CompanyFleetGroup, CompanyProfile } from '../company';
 import { companyIcon } from './companyIcons';
@@ -42,7 +48,9 @@ export const FleetSection: React.FC<Props> = ({ fleet, onExplore }) => {
           const Icon = companyIcon(tile.icon);
           return (
             <View key={tile.label} style={styles.tile}>
-              <Icon size={20} color={Colors.primaryDark} strokeWidth={2} />
+              <View style={styles.tileIcon}>
+                <Icon size={22} color={Colors.primaryDark} strokeWidth={2} />
+              </View>
               <Text style={styles.tileText} numberOfLines={1}>
                 {tile.label}
               </Text>
@@ -97,23 +105,24 @@ const styles = StyleSheet.create({
     rowGap: Spacing.sm,
   },
   tile: {
+    ...tileSurface,
     // Three per row with an 8 pt gap.
     width: '32%',
-    flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
-    backgroundColor: Colors.surface,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
     paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.sm,
+    paddingHorizontal: Spacing.xs,
+  },
+  tileIcon: {
+    ...iconTile(44),
+    backgroundColor: Colors.primaryTint,
   },
   tileText: {
     ...Typography.bodySmall,
     color: Colors.textPrimary,
     fontWeight: '600',
-    flexShrink: 1,
+    textAlign: 'center',
+    alignSelf: 'stretch',
   },
 
   /* Groups (sheet) */

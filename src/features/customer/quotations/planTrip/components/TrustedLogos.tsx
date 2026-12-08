@@ -32,6 +32,8 @@ import Animated, {
 
 import { Colors, Spacing, Typography } from '@theme';
 
+import { CARD_RADIUS, cardSurface } from '../cardStyle';
+
 import type { CompanyClients } from '../company';
 
 type Props = {
@@ -90,28 +92,31 @@ export const TrustedLogos: React.FC<Props> = ({ clients }) => {
           accessible
           accessibilityLabel="Logos of companies that travel with Urban Cruise"
         >
-          {reduceMotion ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <Image
-                source={clients.logosImage}
-                style={{ width: stripWidth, height: LOGO_HEIGHT }}
-                resizeMode="contain"
-              />
-            </ScrollView>
-          ) : (
-            <Animated.View style={[styles.track, slideStyle]}>
-              <Image
-                source={clients.logosImage}
-                style={{ width: stripWidth, height: LOGO_HEIGHT }}
-                resizeMode="contain"
-              />
-              <Image
-                source={clients.logosImage}
-                style={{ width: stripWidth, height: LOGO_HEIGHT }}
-                resizeMode="contain"
-              />
-            </Animated.View>
-          )}
+          {/* The clip is on this inner view so the card keeps its shadow. */}
+          <View style={styles.clip}>
+            {reduceMotion ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                <Image
+                  source={clients.logosImage}
+                  style={{ width: stripWidth, height: LOGO_HEIGHT }}
+                  resizeMode="contain"
+                />
+              </ScrollView>
+            ) : (
+              <Animated.View style={[styles.track, slideStyle]}>
+                <Image
+                  source={clients.logosImage}
+                  style={{ width: stripWidth, height: LOGO_HEIGHT }}
+                  resizeMode="contain"
+                />
+                <Image
+                  source={clients.logosImage}
+                  style={{ width: stripWidth, height: LOGO_HEIGHT }}
+                  resizeMode="contain"
+                />
+              </Animated.View>
+            )}
+          </View>
         </View>
       ) : null}
     </View>
@@ -138,11 +143,12 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   card: {
-    backgroundColor: Colors.surface,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
+    ...cardSurface,
     paddingVertical: Spacing.md,
+  },
+  clip: {
+    // One pt less than the card, which has a 1 pt edge.
+    borderRadius: CARD_RADIUS - 1,
     overflow: 'hidden',
   },
   track: {

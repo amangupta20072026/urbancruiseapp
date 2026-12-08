@@ -9,7 +9,7 @@
  * LAYOUT (everything scrolls except the floating button):
  *   PlanTripHeader    — "Brand swoosh" band: ←, logo, 🎧 call,
  *                       "Plan a Trip", "Discover. Travel. Experience."
- *   PromoCarousel     — 4 "travel ticket" slides: 12 vehicle types,
+ *   PromoCarousel     — 4 hero cards: 12 vehicle types,
  *                       21 cities, 500+ companies, 4000+ reviews
  *   TalkToUsCard      — Call / WhatsApp / Email instead of the form
  *   HowItWorks        — 3 steps side by side
@@ -154,7 +154,6 @@ const PlanTripScreen: React.FC = () => {
               <PromoCarousel
                 slides={profile.slides}
                 onPlanPress={onBannerPress}
-                pageColor={PAGE_BG}
               />
 
               <View style={styles.gapSm} />
@@ -267,8 +266,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: SIDE_PADDING,
   },
   carouselGap: {
-    // The ticket notches are painted in PAGE_BG, so the carousel
-    // sits fully on the page (not over the header band).
     height: Spacing.md,
   },
   gap: {

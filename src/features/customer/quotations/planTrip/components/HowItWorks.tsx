@@ -18,6 +18,8 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Colors, Radius, Spacing, Typography } from '@theme';
 
+import { cardSurface, iconTile } from '../cardStyle';
+
 import type { CompanyStep } from '../company';
 import { companyIcon } from './companyIcons';
 import { toneColors } from './companyTones';
@@ -84,13 +86,10 @@ export const HowItWorks: React.FC<Props> = ({ steps }) => {
 
 const styles = StyleSheet.create({
   card: {
+    ...cardSurface,
     flexDirection: 'row',
-    backgroundColor: Colors.surface,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
     paddingTop: CARD_PADDING_TOP,
-    paddingBottom: Spacing.md,
+    paddingBottom: Spacing.lg,
     paddingHorizontal: Spacing.xs,
   },
   dotLine: {
@@ -113,11 +112,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.xs,
   },
   bubble: {
-    width: BUBBLE,
-    height: BUBBLE,
-    borderRadius: Radius.circle,
-    alignItems: 'center',
-    justifyContent: 'center',
+    ...iconTile(BUBBLE),
     // Ring in the card colour so the dotted line stops at the edge.
     borderWidth: 3,
     borderColor: Colors.surface,

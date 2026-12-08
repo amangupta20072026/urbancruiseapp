@@ -7,12 +7,16 @@
  * Cards scroll horizontally and snap one card at a time. The next
  * card peeks in from the right so it is clear there is more. The
  * scroll runs edge to edge (it cancels the screen's side padding
- * with `bleed`) so cards do not get cut at the padding line.
+ * with `bleed`) so cards do not get cut at the padding line. A little
+ * vertical room (VERTICAL_ROOM, cancelled by a negative margin) keeps
+ * the card shadow from being cut off by the scroll view.
  * ------------------------------------------------------------------ */
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Colors, Radius, Spacing, Typography } from '@theme';
+import { Colors, Spacing, Typography } from '@theme';
+
+import { iconTile, tileSurface } from '../cardStyle';
 
 import type { CompanyProfile } from '../company';
 import { companyIcon } from './companyIcons';
@@ -25,8 +29,10 @@ type Props = {
   bleed: number;
 };
 
-const CARD_WIDTH = 148;
+const CARD_WIDTH = 156;
 const CARD_GAP = Spacing.sm;
+/** Space above and below the cards so their shadow is not clipped. */
+const VERTICAL_ROOM = Spacing.md;
 
 export const FeaturesCarousel: React.FC<Props> = ({ features, bleed }) => {
   if (features.items.length === 0) return null;
@@ -39,8 +45,11 @@ export const FeaturesCarousel: React.FC<Props> = ({ features, bleed }) => {
         showsHorizontalScrollIndicator={false}
         snapToInterval={CARD_WIDTH + CARD_GAP}
         decelerationRate="fast"
-        style={{ marginHorizontal: -bleed }}
-        contentContainerStyle={[styles.row, { paddingHorizontal: bleed }]}
+        style={{ marginHorizontal: -bleed, marginVertical: -VERTICAL_ROOM }}
+        contentContainerStyle={[
+          styles.row,
+          { paddingHorizontal: bleed, paddingVertical: VERTICAL_ROOM },
+        ]}
       >
         {features.items.map(item => {
           const Icon = companyIcon(item.icon);
@@ -74,20 +83,13 @@ const styles = StyleSheet.create({
     gap: CARD_GAP,
   },
   card: {
+    ...tileSurface,
     width: CARD_WIDTH,
-    backgroundColor: Colors.surface,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-    padding: Spacing.md,
+    padding: Spacing.lg,
   },
   iconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: Radius.circle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing.sm,
+    ...iconTile(44),
+    marginBottom: Spacing.md,
   },
   title: {
     ...Typography.bodySmall,

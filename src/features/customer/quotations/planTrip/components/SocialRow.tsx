@@ -2,8 +2,8 @@
  * ------------------------------------------------------------------
  * SocialRow — "Loved by travellers": all social numbers in one card
  * ------------------------------------------------------------------
- *   (G)     (f)    (◎)    (in)    (▶)      ← real brand icons on a
- *  4000+   10K+   2000+   1000+   1000+      soft circle in the
+ *   [G]     [f]    [◎]    [in]    [▶]      ← real brand icons on a
+ *  4000+   10K+   2000+   1000+   1000+      soft rounded tile in the
  *  Reviews Followers …                       brand's colour
  *
  * Icons are PNGs in src/assets/images/social/ (48 × 48, icons8
@@ -31,7 +31,9 @@ import {
 import { logEvent } from '@services/telemetry';
 import { toast } from '@services/toast';
 
-import { Colors, Radius, Spacing, Typography } from '@theme';
+import { Colors, Spacing, Typography } from '@theme';
+
+import { cardSurface, iconTile } from '../cardStyle';
 
 import type { CompanyProfile } from '../company';
 import { SectionHeading } from './SectionHeading';
@@ -41,11 +43,11 @@ type Props = {
 };
 
 const ICON_SIZE = 24;
-const CIRCLE_SIZE = 40;
+const TILE_SIZE = 44;
 
 type PlatformStyle = {
   icon: ImageSourcePropType | null;
-  /** Soft circle behind the icon. */
+  /** Soft tile behind the icon. */
   tint: string;
   /** Fallback letter + its colour when there is no icon. */
   letter: string;
@@ -113,7 +115,9 @@ export const SocialRow: React.FC<Props> = ({ social }) => {
           const url = item.url;
           const content = (
             <>
-              <View style={[styles.circle, { backgroundColor: platform.tint }]}>
+              <View
+                style={[styles.iconBox, { backgroundColor: platform.tint }]}
+              >
                 {platform.icon ? (
                   <Image
                     source={platform.icon}
@@ -169,24 +173,17 @@ export const SocialRow: React.FC<Props> = ({ social }) => {
 
 const styles = StyleSheet.create({
   card: {
+    ...cardSurface,
     flexDirection: 'row',
-    backgroundColor: Colors.surface,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-    paddingVertical: Spacing.md,
+    paddingVertical: Spacing.lg,
     paddingHorizontal: Spacing.xs,
   },
   cell: {
     flex: 1,
     alignItems: 'center',
   },
-  circle: {
-    width: CIRCLE_SIZE,
-    height: CIRCLE_SIZE,
-    borderRadius: Radius.circle,
-    alignItems: 'center',
-    justifyContent: 'center',
+  iconBox: {
+    ...iconTile(TILE_SIZE),
     marginBottom: Spacing.xs,
   },
   icon: {
