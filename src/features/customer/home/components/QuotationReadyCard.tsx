@@ -1,6 +1,6 @@
 /**
  * ------------------------------------------------------------------
- * QuotationReadyCard (compact · midnight-indigo hero)
+ * QuotationReadyCard (compact · lavender hero)
  * ------------------------------------------------------------------
  * Hero card on the Home screen when the customer has an active
  * quotation. Same row layout as the Quotations list card, but
@@ -21,10 +21,9 @@
  *     (amber, disabled "In Progress" button).
  *
  * LOOK
- *   Deep indigo gradient + gold accents, so the hero stands apart
- *   from the green used everywhere else on Home. All colours live
- *   in the palette block below — change them there only. Status
- *   pills stay light (tinted) so they pop on the dark surface.
+ *   Soft lavender gradient, indigo ink and a gold button, so the
+ *   hero stands apart from the green used elsewhere on Home. All
+ *   colours live in the palette block below — change them there.
  *
  * DATES AND DAYS
  *   Dates, days and passengers share ONE row (wraps only on very
@@ -36,14 +35,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
-import Svg, {
-  Circle,
-  Defs,
-  LinearGradient,
-  Path,
-  Rect,
-  Stop,
-} from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import {
   ArrowRight,
   Calendar,
@@ -70,24 +62,25 @@ type Props = {
 /* Palette                                                            */
 /* ------------------------------------------------------------------ */
 
-/* Midnight-indigo hero. Swap the block to re-theme, e.g. a sunset
- * card: GRAD_FROM '#9A3412', GRAD_TO '#EA580C', GOLD '#FDE68A'. */
-const GRAD_FROM = '#1E1B4B'; // indigo-950
-const GRAD_TO = '#3730A3'; // indigo-800
-const CARD_BORDER = 'rgba(255,255,255,0.14)';
-const GOLD = '#FFD54F'; // = Colors.secondaryLight
-const ON_DARK = '#FFFFFF';
-const ON_DARK_SOFT = '#C7D2FE'; // indigo-200 — secondary text/icons
-const GLASS = 'rgba(255,255,255,0.14)'; // trip pill + glass fills
-const GLASS_BORDER = 'rgba(255,255,255,0.22)';
-const READY_ICON = '#86EFAC'; // soft green tick — the only green here
-const READY_ICON_BG = 'rgba(134,239,172,0.18)';
-const PREP_ICON = '#FCD34D';
-const PREP_ICON_BG = 'rgba(252,211,77,0.18)';
-const CTA_BG = '#F9A825'; // = Colors.secondary
+/* Soft lavender hero with indigo ink and a gold button. Swap the
+ * block to re-theme (e.g. warm peach: GRAD_FROM '#FFF1E6',
+ * GRAD_TO '#FFFFFF', CARD_BORDER '#FED7AA', ICON '#EA580C'). */
+const GRAD_FROM = '#EEF2FF'; // indigo-50
+const GRAD_TO = '#FAF5FF'; // violet-50
+const CARD_BORDER = '#C7D2FE'; // indigo-200
+const INK = '#1E1B4B'; // headline / cities / ID (indigo-950)
+const MUTED = '#4B5563'; // meta text, ID label
+const ICON = '#6366F1'; // indigo-500 — small icons
+const PIN = '#4F46E5'; // indigo-600 — route pins + arrow
+const WHITE_PILL = '#FFFFFF';
+const READY_ICON = '#16A34A';
+const READY_ICON_BG = '#DCFCE7';
+const PREP_ICON = '#B45309';
+const PREP_ICON_BG = '#FEF3C7';
+const CTA_BG = '#F9A825'; // = Colors.secondary (brand gold)
 const CTA_TEXT = '#1E1B4B';
-const CTA_DISABLED_BG = 'rgba(255,255,255,0.18)';
-const CTA_DISABLED_TEXT = 'rgba(255,255,255,0.65)';
+const CTA_DISABLED_BG = '#E5E7EB';
+const CTA_DISABLED_TEXT = '#9CA3AF';
 
 type IconComponent = React.ComponentType<{
   size?: number;
@@ -124,7 +117,7 @@ const SolidPin: React.FC = () => (
       fillRule="evenodd"
       clipRule="evenodd"
       d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7Zm0 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"
-      fill={GOLD}
+      fill={PIN}
     />
   </Svg>
 );
@@ -193,7 +186,7 @@ export const QuotationReadyCard: React.FC<Props> = ({
 
   return (
     <View style={styles.card}>
-      {/* Gradient + soft decorative rings (behind everything) */}
+      {/* Soft gradient fill (behind everything) */}
       <Svg
         style={StyleSheet.absoluteFill}
         width="100%"
@@ -207,9 +200,6 @@ export const QuotationReadyCard: React.FC<Props> = ({
           </LinearGradient>
         </Defs>
         <Rect width="100%" height="100%" fill="url(#qrcBg)" />
-        <Circle cx="92%" cy="8%" r="70" fill="#FFFFFF" fillOpacity={0.06} />
-        <Circle cx="100%" cy="52%" r="44" fill={GOLD} fillOpacity={0.08} />
-        <Circle cx="4%" cy="108%" r="60" fill="#FFFFFF" fillOpacity={0.05} />
       </Svg>
 
       {/* ── Top row: approval · trip type | quotation ID ───── */}
@@ -222,7 +212,7 @@ export const QuotationReadyCard: React.FC<Props> = ({
             </Text>
           </View>
           <View style={[styles.pill, styles.tripPill]}>
-            <TripIcon size={13} color={ON_DARK_SOFT} strokeWidth={2.2} />
+            <TripIcon size={13} color={ICON} strokeWidth={2.2} />
             <Text style={[styles.pillText, styles.tripPillText]}>
               {tripType.label}
             </Text>
@@ -249,7 +239,7 @@ export const QuotationReadyCard: React.FC<Props> = ({
               {copied ? (
                 <Check size={15} color={READY_ICON} strokeWidth={3} />
               ) : (
-                <Copy size={15} color={ON_DARK_SOFT} strokeWidth={2} />
+                <Copy size={15} color={ICON} strokeWidth={2} />
               )}
             </Pressable>
           </View>
@@ -286,7 +276,7 @@ export const QuotationReadyCard: React.FC<Props> = ({
             {quotation.fromCity}
           </Text>
         </View>
-        <ArrowRight size={18} color={GOLD} strokeWidth={2.4} />
+        <ArrowRight size={18} color={PIN} strokeWidth={2.4} />
         <View style={styles.cityGroup}>
           <SolidPin />
           <Text style={styles.city} numberOfLines={1}>
@@ -298,15 +288,15 @@ export const QuotationReadyCard: React.FC<Props> = ({
       {/* ── Meta: dates · days · passengers (one row) ───────── */}
       <View style={styles.metaRow}>
         <View style={styles.metaItem}>
-          <Calendar size={14} color={ON_DARK_SOFT} strokeWidth={2} />
+          <Calendar size={14} color={ICON} strokeWidth={2} />
           <Text style={styles.metaText}>{dateRange}</Text>
         </View>
         <View style={styles.metaItem}>
-          <Clock size={14} color={ON_DARK_SOFT} strokeWidth={2} />
+          <Clock size={14} color={ICON} strokeWidth={2} />
           <Text style={styles.metaText}>{days}</Text>
         </View>
         <View style={styles.metaItem}>
-          <Users size={14} color={ON_DARK_SOFT} strokeWidth={2} />
+          <Users size={14} color={ICON} strokeWidth={2} />
           <Text style={styles.metaText}>{passengers}</Text>
         </View>
       </View>
@@ -350,7 +340,7 @@ const styles = StyleSheet.create({
     borderColor: CARD_BORDER,
     overflow: 'hidden',
     ...Shadows.xs,
-    shadowColor: GRAD_FROM,
+    shadowColor: '#312E81',
   },
   pressed: {
     opacity: 0.8,
@@ -381,13 +371,13 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   tripPill: {
-    backgroundColor: GLASS,
+    backgroundColor: WHITE_PILL,
     borderWidth: 1,
-    borderColor: GLASS_BORDER,
+    borderColor: CARD_BORDER,
   },
   tripPillText: {
     fontWeight: '500',
-    color: ON_DARK,
+    color: INK,
   },
   idBlock: {
     alignItems: 'flex-end',
@@ -395,7 +385,7 @@ const styles = StyleSheet.create({
   idLabel: {
     ...Typography.caption,
     fontSize: 11,
-    color: ON_DARK_SOFT,
+    color: MUTED,
   },
   idRow: {
     flexDirection: 'row',
@@ -405,7 +395,7 @@ const styles = StyleSheet.create({
   idValue: {
     ...Typography.bodySmall,
     fontWeight: '800',
-    color: ON_DARK,
+    color: INK,
   },
 
   /* Headline */
@@ -432,7 +422,7 @@ const styles = StyleSheet.create({
     fontSize: 19,
     lineHeight: 24,
     fontWeight: '800',
-    color: ON_DARK,
+    color: INK,
   },
 
   /* Route */
@@ -453,7 +443,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontSize: 16,
     fontWeight: '800',
-    color: ON_DARK,
+    color: INK,
   },
 
   /* Meta row — dates · days · passengers */
@@ -473,7 +463,7 @@ const styles = StyleSheet.create({
   metaText: {
     ...Typography.bodySmall,
     fontSize: 12.5,
-    color: ON_DARK_SOFT,
+    color: MUTED,
   },
 
   /* CTA */
