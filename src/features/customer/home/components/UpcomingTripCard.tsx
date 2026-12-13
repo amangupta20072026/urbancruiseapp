@@ -3,9 +3,10 @@
  * UpcomingTripCard
  * ------------------------------------------------------------------
  * Shows the customer's next trip below the "Upcoming Trip" section
- * header. Green design, laid out for a portrait phone:
+ * header. Brand mix (gold stripe + driver box, green reporting box +
+ * pickup pin, orange drop pin + CTA), laid out for a portrait phone:
  *
- *   ┌▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀┐ ← green stripe
+ *   ┌▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀┐ ← gold stripe
  *   │ ╭[📅 Upcoming]│[✈ One Way]│Trip ID: TRP-2026-0847 ⧉╮ │
  *   │ Delhi → Agra                                         │
  *   │ 📅 12 May – 15 May 2026 | ◷ 3 Days | 👥 2 Passengers │
@@ -248,7 +249,7 @@ export const UpcomingTripCard: React.FC<Props> = ({ trip, onViewPress }) => {
           <Text style={styles.city} numberOfLines={1}>
             {trip.fromCity}
           </Text>
-          <ArrowRight size={24} color={Colors.primaryDark} strokeWidth={2.6} />
+          <ArrowRight size={24} color={Colors.accent} strokeWidth={2.6} />
           <Text style={styles.city} numberOfLines={1}>
             {trip.toCity}
           </Text>
@@ -291,14 +292,14 @@ export const UpcomingTripCard: React.FC<Props> = ({ trip, onViewPress }) => {
                     <View style={styles.avatar}>
                       <User
                         size={28}
-                        color={Colors.primaryDark}
+                        color={Colors.pendingDark}
                         strokeWidth={1.8}
                       />
                     </View>
-                    <View style={styles.boxRule} />
+                    <View style={[styles.boxRule, styles.boxRuleAmber]} />
                     <View style={styles.flexShrink}>
                       <View style={styles.inline}>
-                        <Text style={styles.greenLabel} numberOfLines={1}>
+                        <Text style={styles.amberLabel} numberOfLines={1}>
                           Driver Assigned
                         </Text>
                         <CheckCircle2
@@ -376,7 +377,7 @@ export const UpcomingTripCard: React.FC<Props> = ({ trip, onViewPress }) => {
           </View>
           <View style={styles.stopDivider} />
           <View style={styles.stopCol}>
-            <MapPin size={16} color={Colors.primaryDark} strokeWidth={2.4} />
+            <MapPin size={16} color={Colors.accent} strokeWidth={2.4} />
             <Text style={[styles.stopText, styles.flexShrink]}>
               <Text style={styles.stopLabel}>Drop: </Text>
               {trip.toCity}
@@ -414,13 +415,13 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: Colors.greenWashBorder,
+    borderColor: Colors.amberWashBorder,
     overflow: 'hidden',
     ...Shadows.xs,
   },
   stripe: {
     height: 5,
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.secondary,
   },
   inner: {
     padding: Spacing.md,
@@ -545,7 +546,7 @@ const styles = StyleSheet.create({
     gap: 6,
     padding: Spacing.sm + 2,
     borderRadius: Radius.md,
-    backgroundColor: Colors.greenWash,
+    backgroundColor: Colors.amberWash,
   },
   avatar: {
     width: 40,
@@ -555,12 +556,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: Colors.surface,
     borderWidth: 1,
-    borderColor: Colors.greenWashBorder,
+    borderColor: Colors.amberWashBorder,
   },
   boxRule: {
     width: 1,
     alignSelf: 'stretch',
     backgroundColor: Colors.greenWashBorder,
+  },
+  /* Inside the amber driver box the divider is amber too. */
+  boxRuleAmber: {
+    backgroundColor: Colors.amberWashBorder,
   },
   /* Reporting box: a fixed share of the row beside the driver box
    * (explicit width — fractional flex values squeezed it on device),
@@ -578,6 +583,13 @@ const styles = StyleSheet.create({
   },
   reportingFull: {
     flex: 1,
+  },
+  amberLabel: {
+    ...Typography.bodySmall,
+    fontSize: 12.5,
+    fontWeight: '800',
+    color: Colors.pendingDark,
+    flexShrink: 1,
   },
   greenLabel: {
     ...Typography.bodySmall,
@@ -637,7 +649,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: Spacing.sm + 2,
     paddingVertical: Spacing.md - 2,
-    backgroundColor: Colors.primaryDark,
+    // Deep brand orange: white text on it passes AA (5.18:1), which
+    // the lighter accent orange does not.
+    backgroundColor: Colors.ongoing,
     borderRadius: Radius.lg,
   },
   ctaText: {

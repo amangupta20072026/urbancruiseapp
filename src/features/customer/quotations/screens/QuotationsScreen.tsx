@@ -9,14 +9,11 @@
  *   [ Plan a trip and view your quotations                       ]
  *   [ All 6 | Pending 2 | Accepted 3 | Expired 1 ]  ← chip strip
  *   [ 🔍 Search…                                    ⚙︎ ]  ← search
- *   [ My enquiries: TripRequestCard × N ]  ← "All", no search only
- *   [ My quotations: QuotationCard × N ]
+ *   [ QuotationCard × N ]
  *
- * MY ENQUIRIES:
- *   Enquiries sent with "Plan a Trip" are listed (view only) above the
- *   quotations, with the status "Received" and "Our travel expert
- *   will call you". They only show on the "All" chip with an empty
- *   search, because the chips and search are about quotations.
+ * ENQUIRIES:
+ *   Enquiries sent with "Plan a Trip" are NOT listed on this screen.
+ *   Only quotations are shown.
  *   The customer never sees DRAFT quotations; the backend will only
  *   return quotations the team has sent.
  *
@@ -92,8 +89,6 @@ import type {
 } from '../types';
 import { MOCK_CUSTOMER_QUOTATIONS } from '../mocks';
 import { QuotationCard } from '../components/QuotationCard';
-import { TripRequestCard } from '../components/TripRequestCard';
-import { useTripRequests } from '../planTrip';
 import { useOpenQuotationDetail } from '../highlights';
 
 type Nav = NativeStackNavigationProp<CustomerStackParamList>;
@@ -162,12 +157,6 @@ const QuotationsScreen: React.FC = () => {
 
   const [filter, setFilter] = useState<QuotationFilter>('all');
   const [search, setSearch] = useState('');
-
-  /* Enquiries from "Plan a Trip" (dummy store for now). Shown
-   * only on the "All" chip with no search text. */
-  const tripRequests = useTripRequests();
-  const showTripRequests =
-    filter === 'all' && search.trim().length === 0 && tripRequests.length > 0;
 
   /* -------- Pull-to-refresh --------
    *
@@ -386,18 +375,6 @@ const QuotationsScreen: React.FC = () => {
           />
         }
       >
-        {showTripRequests ? (
-          <>
-            <Text style={styles.sectionTitle}>My enquiries</Text>
-            {tripRequests.map(request => (
-              <TripRequestCard key={request.id} request={request} />
-            ))}
-            <Text style={[styles.sectionTitle, styles.sectionTitleSpaced]}>
-              My quotations
-            </Text>
-          </>
-        ) : null}
-
         {visibleItems.length === 0 ? (
           <View style={styles.emptyState}>
             <Text style={styles.emptyTitle}>
@@ -598,16 +575,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingBottom: Spacing.xxxxl,
     gap: Spacing.md,
-  },
-
-  /* Section titles (My enquiries / My quotations) */
-  sectionTitle: {
-    ...Typography.bodySmall,
-    color: Colors.textSecondary,
-    fontWeight: '700',
-  },
-  sectionTitleSpaced: {
-    marginTop: Spacing.sm,
   },
 
   /* Empty */

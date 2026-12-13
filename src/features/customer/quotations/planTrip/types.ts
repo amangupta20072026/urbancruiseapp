@@ -20,7 +20,7 @@ export type PlanTripTypeOption = {
   value: string;
   /** Text shown to the customer. */
   label: string;
-  /** True when the form must ask for a return date (round trip). */
+  /** Not used by the form any more: the drop date is shown and required for every trip type. Kept so the backend list shape does not change. */
   needsReturnDate: boolean;
 };
 
@@ -44,7 +44,7 @@ export type CustomerTripRequest = {
   dropCity: string;
   /** Pickup date and time, ISO string. */
   pickupAt: string;
-  /** Return date (round trip only), ISO string. */
+  /** Drop date (required for every trip type), ISO string. Field name stays `returnAt` to match the lead's data. */
   returnAt: string | null;
   passengers: number;
   notes: string | null;

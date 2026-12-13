@@ -186,7 +186,7 @@ const AboutUrbanCruiseScreen: React.FC = () => {
         iconFg: Colors.primary,
         iconBg: Colors.primaryTint,
         body: [
-          'One-way rides, round trips, airport transfers and multi-day outstation journeys across our service cities.',
+          'One-way rides, round trips, local trips and multi-day outstation journeys across our service cities.',
           'Corporate travel programmes, agent and tour-operator partnerships, and dedicated wedding, event and pilgrimage packages.',
           'Live trip tracking, transparent fare estimates, and a single support channel for changes, escalations and invoices.',
         ],

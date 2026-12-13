@@ -12,16 +12,16 @@
  *   ├───────────────────────────────────┤
  *   │ Don't want to fill the form?      │  ← Call / WhatsApp / Email
  *   │ Trip type, pickup, drop, date,    │
- *   │ time, return date, passengers,    │  ← scrolls
+ *   │ time, drop date, passengers,      │  ← scrolls
  *   │ notes                             │
  *   ├───────────────────────────────────┤
  *   │ [        Send Enquiry  →        ] │  ← BottomSheetFooter
  *   └───────────────────────────────────┘
  *
  * FIELDS AND RULES — unchanged from the old full-screen form:
- *   All required except Notes. Return date only for trip types that
- *   need it. Errors show only after the first Send attempt. Pickup
- *   must be in the future; return date not before pickup date.
+ *   All required except Notes. Drop date is shown for EVERY trip type from the start
+ *   and is required for all of them. Errors show only after the first Send attempt. Pickup
+ *   must be in the future; drop date not before pickup date.
  *
  * DRAFT: form state lives in THIS component (outside the
  * BottomSheetModal, whose content unmounts on close), so closing the
@@ -160,8 +160,6 @@ export const PlanTripFormSheet = forwardRef<PlanTripFormSheetHandle, Props>(
 
     const [triedSubmit, setTriedSubmit] = useState(false);
 
-    const needsReturnDate = tripType?.needsReturnDate ?? false;
-
     /* -------- Sheet open state + Android back -------- */
     const onSheetChange = useCallback((index: number) => {
       isOpenRef.current = index >= 0;
@@ -186,8 +184,6 @@ export const PlanTripFormSheet = forwardRef<PlanTripFormSheetHandle, Props>(
     /* -------- Handlers -------- */
     const onTripTypeSelect = useCallback((option: PlanTripTypeOption) => {
       setTripType(option);
-      // A return date only belongs to trip types that ask for it.
-      if (!option.needsReturnDate) setReturnDate(null);
       setShowTripTypePicker(false);
     }, []);
 
@@ -205,9 +201,8 @@ export const PlanTripFormSheet = forwardRef<PlanTripFormSheetHandle, Props>(
         pickupDate: pickupDate === null,
         pickupTime: pickupTime === null,
         pickupInPast: pickupAt !== null && pickupAt.getTime() <= Date.now(),
-        returnDate: needsReturnDate && returnDate === null,
+        returnDate: returnDate === null,
         returnBeforePickup:
-          needsReturnDate &&
           returnDate !== null &&
           pickupDate !== null &&
           startOfDay(returnDate).getTime() < startOfDay(pickupDate).getTime(),
@@ -222,7 +217,6 @@ export const PlanTripFormSheet = forwardRef<PlanTripFormSheetHandle, Props>(
       dropCity,
       pickupDate,
       pickupTime,
-      needsReturnDate,
       returnDate,
       passengers,
     ]);
@@ -232,7 +226,9 @@ export const PlanTripFormSheet = forwardRef<PlanTripFormSheetHandle, Props>(
 
     const onSubmit = useCallback(() => {
       setTriedSubmit(true);
-      if (hasErrors || !tripType || !pickupDate || !pickupTime) return;
+      if (hasErrors || !tripType || !pickupDate || !pickupTime || !returnDate) {
+        return;
+      }
 
       const trimmedNotes = notes.trim();
       const request = submitTripRequest({
@@ -241,10 +237,7 @@ export const PlanTripFormSheet = forwardRef<PlanTripFormSheetHandle, Props>(
         pickupCity: pickupCity.trim(),
         dropCity: dropCity.trim(),
         pickupAt: combineDateAndTime(pickupDate, pickupTime).toISOString(),
-        returnAt:
-          needsReturnDate && returnDate
-            ? startOfDay(returnDate).toISOString()
-            : null,
+        returnAt: startOfDay(returnDate).toISOString(),
         passengers: Number(passengers),
         notes: trimmedNotes.length > 0 ? trimmedNotes : null,
       });
@@ -259,7 +252,6 @@ export const PlanTripFormSheet = forwardRef<PlanTripFormSheetHandle, Props>(
       notes,
       pickupCity,
       dropCity,
-      needsReturnDate,
       returnDate,
       passengers,
       onSubmitted,
@@ -446,26 +438,23 @@ export const PlanTripFormSheet = forwardRef<PlanTripFormSheetHandle, Props>(
               </Text>
             ) : null}
 
-            {needsReturnDate ? (
-              <>
-                <View style={styles.fieldGap} />
-                <FieldLabel text="Return Date" required />
-                <PressableRow
-                  LeadingIcon={CalendarCheck}
-                  placeholder="Select return date"
-                  value={returnDate ? formatDate(returnDate) : ''}
-                  onPress={() => setShowReturnDatePicker(true)}
-                  hasError={
-                    showError('returnDate') || showError('returnBeforePickup')
-                  }
-                  accessibilityLabel="Return date"
-                />
-                {showError('returnBeforePickup') ? (
-                  <Text style={styles.errorText}>
-                    Return date can't be before the pickup date.
-                  </Text>
-                ) : null}
-              </>
+            {/* Always shown and always required. */}
+            <View style={styles.fieldGap} />
+            <FieldLabel text="Drop Date" required />
+            <PressableRow
+              LeadingIcon={CalendarCheck}
+              placeholder="Select drop date"
+              value={returnDate ? formatDate(returnDate) : ''}
+              onPress={() => setShowReturnDatePicker(true)}
+              hasError={
+                showError('returnDate') || showError('returnBeforePickup')
+              }
+              accessibilityLabel="Drop date"
+            />
+            {showError('returnBeforePickup') ? (
+              <Text style={styles.errorText}>
+                Drop date can't be before the pickup date.
+              </Text>
             ) : null}
 
             <View style={styles.divider} />

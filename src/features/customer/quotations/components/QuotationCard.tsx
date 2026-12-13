@@ -23,9 +23,8 @@
  *   wrap instead of truncating.
  *
  * DAYS:
- *   The Days chip shows billed days. Pickup & drop trips also show a
- *   Rest Days chip for the days spent at the destination between
- *   the drop and the pickup (see utils/duration.ts).
+ *   The Days chip shows billed days. Rest days (pickup & drop) are
+ *   not shown on this card (see utils/duration.ts).
  *
  * STATUS drives the pill and the second button:
  *   accepted → Book Now      (green)  → onBookNow
@@ -50,7 +49,6 @@ import {
 } from 'react-native';
 import {
   ArrowRight,
-  BedDouble,
   Calendar,
   CalendarCheck,
   Check,
@@ -65,7 +63,7 @@ import Clipboard from '@react-native-clipboard/clipboard';
 
 import { Colors, Radius, Shadows, Spacing, Typography } from '@theme';
 import { getTripTypeOption } from '../tripTypeOptions';
-import { formatDays, formatRestDays, hasRestDays } from '../utils/duration';
+import { formatDays } from '../utils/duration';
 import type { CustomerQuotationListItem, QuotationStatus } from '../types';
 
 /* ================================================================
@@ -323,12 +321,6 @@ export const QuotationCard: React.FC<Props> = ({
           <Clock size={14} color={Colors.textSecondary} strokeWidth={2} />
           <Text style={styles.metaText}>{formatDays(item.days)}</Text>
         </View>
-        {hasRestDays(item.restDays) && (
-          <View style={styles.metaItem}>
-            <BedDouble size={14} color={Colors.textSecondary} strokeWidth={2} />
-            <Text style={styles.metaText}>{formatRestDays(item.restDays)}</Text>
-          </View>
-        )}
         <View style={styles.metaItem}>
           <Users size={14} color={Colors.textSecondary} strokeWidth={2} />
           <Text style={styles.metaText}>

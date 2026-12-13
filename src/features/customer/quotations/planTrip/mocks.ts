@@ -16,11 +16,6 @@ export const MOCK_PLAN_TRIP_TYPES: readonly PlanTripTypeOption[] = [
   { value: 'Round Trip', label: 'Round Trip', needsReturnDate: true },
   { value: 'Pickup & Drop', label: 'Pickup & Drop', needsReturnDate: false },
   { value: 'Local', label: 'Local', needsReturnDate: false },
-  {
-    value: 'Airport Transfer',
-    label: 'Airport Transfer',
-    needsReturnDate: false,
-  },
 ];
 
 /** Builds an ISO date a number of days from now at a fixed time. */

@@ -21,7 +21,7 @@
  *     (amber, disabled "In Progress" button).
  *
  * LOOK
- *   Soft lavender gradient, indigo ink and a gold button, so the
+ *   Soft indigo solid background, indigo ink and a gold button, so the
  *   hero stands apart from the green used elsewhere on Home. All
  *   colours live in the palette block below — change them there.
  *
@@ -35,7 +35,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
-import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 import {
   ArrowRight,
   Calendar,
@@ -62,11 +62,10 @@ type Props = {
 /* Palette                                                            */
 /* ------------------------------------------------------------------ */
 
-/* Soft lavender hero with indigo ink and a gold button. Swap the
- * block to re-theme (e.g. warm peach: GRAD_FROM '#FFF1E6',
- * GRAD_TO '#FFFFFF', CARD_BORDER '#FED7AA', ICON '#EA580C'). */
-const GRAD_FROM = '#EEF2FF'; // indigo-50
-const GRAD_TO = '#FAF5FF'; // violet-50
+/* Soft indigo hero (ONE solid background colour) with indigo ink and
+ * a gold button. Swap the block to re-theme (e.g. warm peach: CARD_BG
+ * '#FFF1E6', CARD_BORDER '#FED7AA', ICON '#EA580C'). */
+const CARD_BG = '#EEF2FF'; // indigo-50 — single solid fill
 const CARD_BORDER = '#C7D2FE'; // indigo-200
 const INK = '#1E1B4B'; // headline / cities / ID (indigo-950)
 const MUTED = '#4B5563'; // meta text, ID label
@@ -186,22 +185,6 @@ export const QuotationReadyCard: React.FC<Props> = ({
 
   return (
     <View style={styles.card}>
-      {/* Soft gradient fill (behind everything) */}
-      <Svg
-        style={StyleSheet.absoluteFill}
-        width="100%"
-        height="100%"
-        pointerEvents="none"
-      >
-        <Defs>
-          <LinearGradient id="qrcBg" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={GRAD_FROM} />
-            <Stop offset="1" stopColor={GRAD_TO} />
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill="url(#qrcBg)" />
-      </Svg>
-
       {/* ── Top row: approval · trip type | quotation ID ───── */}
       <View style={styles.topRow}>
         <View style={styles.pillRow}>
@@ -334,7 +317,7 @@ const styles = StyleSheet.create({
   card: {
     marginHorizontal: Spacing.md,
     padding: Spacing.md,
-    backgroundColor: GRAD_FROM,
+    backgroundColor: CARD_BG,
     borderRadius: Radius.lg,
     borderWidth: 1,
     borderColor: CARD_BORDER,
