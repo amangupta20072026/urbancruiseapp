@@ -58,8 +58,11 @@ const queryStore = createMMKV({ id: 'urbancruise-query-cache' });
  *         Round Trip / Pickup & Drop).
  *   '9' — Brochure entries gain imageUrl; Customer Home drops the
  *         recent-activity feed.
+ *  '10' — Persisting now saves only successfully-fetched queries
+ *         (pending / failed ones are no longer written to disk), so
+ *         caches saved by older builds are discarded once.
  */
-export const QUERY_CACHE_BUSTER = '9';
+export const QUERY_CACHE_BUSTER = '10';
 
 /**
  * AsyncStorage-shaped adapter over the sync MMKV instance.

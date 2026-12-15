@@ -269,7 +269,7 @@ export const MOCK_COMPANY_PROFILE: CompanyProfile = {
         isHeadOffice: true,
         phones: ['+91 83696 81231', '+91 89289 46056'],
         email: 'booking@urbancruise.in',
-        website: null,
+        website: 'https://www.urbancruise.in/mumbai',
         mapQuery:
           'Laxmi Sadan, Thakur Village, Kandivali East, Mumbai, Maharashtra 400101',
         tone: 'amber',

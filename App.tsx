@@ -42,6 +42,7 @@ import {
 } from '@react-navigation/native';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { defaultShouldDehydrateQuery } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 
 import { store } from './src/store';
@@ -163,8 +164,14 @@ const App: React.FC = () => {
             // restored (see QUERY_CACHE_BUSTER).
             buster: QUERY_CACHE_BUSTER,
             dehydrateOptions: {
-              // Skip queries flagged with meta.persist === false.
-              shouldDehydrateQuery: q => q.meta?.persist !== false,
+              // Save only queries that finished successfully
+              // (TanStack's default rule), AND skip queries flagged
+              // with meta.persist === false. Saving a still-loading
+              // (pending) query makes TanStack log "A query that was
+              // dehydrated as pending ended up rejecting" whenever
+              // that request later fails (e.g. a network error).
+              shouldDehydrateQuery: q =>
+                defaultShouldDehydrateQuery(q) && q.meta?.persist !== false,
             },
             // Global sanitizer — strips sensitive queries even if the
             // per-query flag was forgotten.
