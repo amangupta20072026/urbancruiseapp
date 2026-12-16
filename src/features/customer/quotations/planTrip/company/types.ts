@@ -168,12 +168,23 @@ export type CompanyOffice = {
   tone: CompanyTone | string;
 };
 
+/**
+ * One row of client logos in the "Trusted by" card. Each lane is its own
+ * image (many logos side by side). Lanes slide in opposite directions.
+ */
+export type CompanyLogoLane = {
+  /** Stable key for the lane (React list key). */
+  id: string;
+  /** One image holding the logos of this lane in a row. */
+  image: ImageSourcePropType;
+  /** width / height of `image` (needed for remote images). */
+  aspectRatio: number;
+};
+
 export type CompanyClients = {
   headline: string;
-  /** One image holding the client logos in a row. Null hides it. */
-  logosImage: ImageSourcePropType | null;
-  /** width / height of logosImage (needed for remote images). */
-  logosAspectRatio: number;
+  /** Logo lanes, top to bottom. An empty list hides the card. */
+  logoLanes: CompanyLogoLane[];
 };
 
 export type CompanyProfile = {

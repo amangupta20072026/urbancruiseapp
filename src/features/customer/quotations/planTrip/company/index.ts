@@ -13,6 +13,7 @@ export type {
   CompanyFleetTile,
   CompanyHeader,
   CompanyIconKey,
+  CompanyLogoLane,
   CompanyOffice,
   CompanyProfile,
   CompanySlide,

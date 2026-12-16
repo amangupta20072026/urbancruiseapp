@@ -15,7 +15,10 @@
  * ------------------------------------------------------------------ */
 import type { CompanyProfile } from './types';
 
-const CLIENT_LOGOS = require('@assets/images/trusted-companies.png');
+const CLIENT_LOGO_LANE_1 = require('@assets/images/trusted-companies-lane-1.png');
+const CLIENT_LOGO_LANE_2 = require('@assets/images/trusted-companies-lane-2.png');
+/** Both lane images are 1252 × 100. */
+const CLIENT_LOGO_LANE_ASPECT_RATIO = 1252 / 100;
 
 export const MOCK_COMPANY_PROFILE: CompanyProfile = {
   header: {
@@ -279,8 +282,17 @@ export const MOCK_COMPANY_PROFILE: CompanyProfile = {
 
   clients: {
     headline: 'Trusted by 500+ companies in India',
-    logosImage: CLIENT_LOGOS,
-    // trusted-companies.png is 1200 × 227.
-    logosAspectRatio: 1200 / 227,
+    logoLanes: [
+      {
+        id: 'lane-1',
+        image: CLIENT_LOGO_LANE_1,
+        aspectRatio: CLIENT_LOGO_LANE_ASPECT_RATIO,
+      },
+      {
+        id: 'lane-2',
+        image: CLIENT_LOGO_LANE_2,
+        aspectRatio: CLIENT_LOGO_LANE_ASPECT_RATIO,
+      },
+    ],
   },
 };
