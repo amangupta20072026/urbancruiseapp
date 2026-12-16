@@ -15,7 +15,7 @@
  *   HowItWorks        — 3 steps side by side
  *   FleetSection      — 3 × 2 grid, "Explore all" → fleet sheet
  *   FeaturesCarousel  — "Why Urban Cruise", swiped sideways
- *   CitiesSection     — 5 cities, "View all" → cities sheet
+ *   CitiesSection     — banner card + 12 cities, "View all" → cities sheet
  *   OfficesSection    — Delhi NCR + Mumbai (head office) cards with
  *                       Directions / Call / Email
  *   SocialRow         — social numbers in one card
@@ -58,10 +58,7 @@ import { logEvent } from '@services/telemetry';
 import type { CustomerStackParamList } from '@navigation/types';
 
 import { useCompanyProfile, useSupportContact } from '../planTrip/company';
-import {
-  CitiesSection,
-  CityChipsWrap,
-} from '../planTrip/components/CitiesSection';
+import { CitiesSection, CityGrid } from '../planTrip/components/CitiesSection';
 import {
   CompanyInfoSheet,
   type CompanyInfoSheetHandle,
@@ -241,7 +238,10 @@ const PlanTripScreen: React.FC = () => {
             title={profile.cities.title}
             subtitle={profile.cities.subtitle}
           >
-            <CityChipsWrap names={profile.cities.names} />
+            <CityGrid
+              names={profile.cities.names}
+              highlighted={profile.cities.highlighted}
+            />
           </CompanyInfoSheet>
         </>
       ) : null}

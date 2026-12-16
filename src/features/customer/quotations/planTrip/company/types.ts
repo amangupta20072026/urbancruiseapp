@@ -205,11 +205,16 @@ export type CompanyProfile = {
     items: CompanyFeature[];
   };
   cities: {
+    /** Full title, e.g. "Pan-India in 21 cities". Used by the "View all" sheet and screen readers. */
     title: string;
-    /** Shown in the "View all" sheet. */
+    /** First line of the banner, e.g. "Pan-India in". The city count follows it. */
+    lead: string;
+    /** Shown in the banner and in the "View all" sheet. */
     subtitle: string;
-    /** First few are shown as chips; the rest in the sheet. */
+    /** Display order. The first 12 show on the page; all of them show in the sheet. */
     names: string[];
+    /** City names drawn with the blue highlight (must match `names`). */
+    highlighted?: string[];
   };
   social: {
     title: string;
