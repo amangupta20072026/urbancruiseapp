@@ -203,8 +203,10 @@ export type CustomerStackParamList = {
   // Fleet catalog (from Plan a Trip's "Our fleet"). Photos and text come
   // from GET /config/fleet.
   // -----------------------------------------------------------------
-  /** Every vehicle grouped by category; `categoryId` scrolls to a group. */
-  FleetCatalog: { categoryId?: string } | undefined;
+  /** Our Fleet: one card per category with a row of vehicle photos. */
+  FleetCatalog: undefined;
+  /** The vehicles of one category (opened from a category or "+N More"). */
+  FleetCategory: { categoryId: string };
   /** One vehicle: photo, amenities, about, features and ideal-for. */
   FleetVehicle: { vehicleId: string };
 

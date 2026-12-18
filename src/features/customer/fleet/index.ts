@@ -1,4 +1,5 @@
 export { default as FleetScreen } from './screens/FleetScreen';
+export { default as FleetCategoryScreen } from './screens/FleetCategoryScreen';
 export { default as VehicleDetailScreen } from './screens/VehicleDetailScreen';
 export { FleetSection } from './components/FleetSection';
 export { useFleet } from './hooks/useFleet';

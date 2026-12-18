@@ -116,7 +116,8 @@ const PlanTripScreen: React.FC = () => {
     [navigation],
   );
   const onFleetCategoryPress = useCallback(
-    (categoryId: string) => navigation.navigate('FleetCatalog', { categoryId }),
+    (categoryId: string) =>
+      navigation.navigate('FleetCategory', { categoryId }),
     [navigation],
   );
   const onViewCities = useCallback(() => citiesSheetRef.current?.present(), []);

@@ -30,6 +30,7 @@ export type UseFleetResult = {
   /** True only when the load failed and there is nothing cached to show. */
   isError: boolean;
   findVehicle: (vehicleId: string) => FleetVehicle | null;
+  findCategory: (categoryId: string) => FleetCategory | null;
   refetch: () => void;
 };
 
@@ -56,6 +57,12 @@ export function useFleet(): UseFleetResult {
     [vehiclesById],
   );
 
+  const findCategory = useCallback(
+    (categoryId: string) =>
+      categories.find(category => category.id === categoryId) ?? null,
+    [categories],
+  );
+
   const { refetch: queryRefetch } = query;
   const refetch = useCallback(() => {
     queryRefetch().catch(() => {
@@ -68,6 +75,7 @@ export function useFleet(): UseFleetResult {
     isLoading: query.isLoading,
     isError: query.isError && categories.length === 0,
     findVehicle,
+    findCategory,
     refetch,
   };
 }
