@@ -98,6 +98,15 @@ export const queryKeys = {
       all: () => ['customer', 'spiritual-tours'] as const,
       catalog: () => ['customer', 'spiritual-tours', 'catalog'] as const,
     },
+    /**
+     * Fleet catalog (GET /config/fleet). Same for every user, so the key
+     * carries no userId. The Plan a Trip section, the Fleet list and the
+     * vehicle detail screen all read this one entry.
+     */
+    fleet: {
+      all: () => ['customer', 'fleet'] as const,
+      catalog: () => ['customer', 'fleet', 'catalog'] as const,
+    },
     feedback: {
       all: () => ['customer', 'feedback'] as const,
       /** List of already-submitted feedback for the My Feedback tab. */

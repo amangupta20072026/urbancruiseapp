@@ -94,44 +94,6 @@ export const MOCK_COMPANY_PROFILE: CompanyProfile = {
     },
   ],
 
-  fleet: {
-    title: 'Our fleet',
-    subtitle: 'From cars to luxury buses, perfect for every journey.',
-    featured: [
-      { label: 'Cars', icon: 'car' },
-      { label: 'SUVs', icon: 'suv' },
-      { label: 'Luxury', icon: 'luxury' },
-      { label: 'Traveller', icon: 'traveller' },
-      { label: 'Mini Bus', icon: 'minibus' },
-      { label: 'Buses', icon: 'bus' },
-    ],
-    groups: [
-      {
-        id: 'cars',
-        title: 'Cars',
-        icon: 'car',
-        types: ['Car', 'SUV', 'Luxury Car', 'Luxury SUV'],
-      },
-      {
-        id: 'vans',
-        title: 'Vans',
-        icon: 'van',
-        types: ['Luxury Van', 'Tempo Traveller', 'Force Urbania', 'Mini Bus'],
-      },
-      {
-        id: 'buses',
-        title: 'Buses',
-        icon: 'bus',
-        types: [
-          'Luxury Bus',
-          'Semi-Sleeper Bus',
-          'Sleeper Bus',
-          'Bus with Washroom',
-        ],
-      },
-    ],
-  },
-
   features: {
     title: 'Why Urban Cruise',
     items: [

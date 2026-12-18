@@ -60,6 +60,7 @@ import {
   VehicleBrochuresScreen,
   VehicleVideoScreen,
 } from '@features/customer/brochures';
+import { FleetScreen, VehicleDetailScreen } from '@features/customer/fleet';
 
 const Stack = createNativeStackNavigator<CustomerStackParamList>();
 
@@ -124,6 +125,10 @@ const CustomerNavigator: React.FC = () => {
       />
       <Stack.Screen name="VehicleVideo" component={VehicleVideoScreen} />
       <Stack.Screen name="CompareVehicles" component={CompareVehiclesScreen} />
+
+      {/* Fleet catalog (reached from Plan a Trip's "Our fleet") */}
+      <Stack.Screen name="FleetCatalog" component={FleetScreen} />
+      <Stack.Screen name="FleetVehicle" component={VehicleDetailScreen} />
 
       {/* Bookings */}
       <Stack.Screen name="BookingTrips" component={BookingTripsScreen} />

@@ -13,7 +13,7 @@
  *                       21 cities, 500+ companies, 4000+ reviews
  *   TalkToUsCard      — Call / WhatsApp / Email instead of the form
  *   HowItWorks        — 3 steps side by side
- *   FleetSection      — 3 × 2 grid, "Explore all" → fleet sheet
+ *   FleetSection      — category cards from the backend, "View all" → Fleet screen
  *   FeaturesCarousel  — "Why Urban Cruise", swiped sideways
  *   CitiesSection     — banner card + 12 cities, "View all" → cities sheet
  *   OfficesSection    — Delhi NCR + Mumbai (head office) cards with
@@ -57,6 +57,8 @@ import { Colors, Radius, Shadows, Spacing, Typography } from '@theme';
 import { logEvent } from '@services/telemetry';
 import type { CustomerStackParamList } from '@navigation/types';
 
+import { FleetSection } from '@features/customer/fleet';
+
 import { useCompanyProfile, useSupportContact } from '../planTrip/company';
 import { CitiesSection, CityGrid } from '../planTrip/components/CitiesSection';
 import {
@@ -64,10 +66,6 @@ import {
   type CompanyInfoSheetHandle,
 } from '../planTrip/components/CompanyInfoSheet';
 import { FeaturesCarousel } from '../planTrip/components/FeaturesCarousel';
-import {
-  FleetGroupsList,
-  FleetSection,
-} from '../planTrip/components/FleetSection';
 import { HowItWorks } from '../planTrip/components/HowItWorks';
 import {
   PlanTripFormSheet,
@@ -102,7 +100,6 @@ const PlanTripScreen: React.FC = () => {
   const contact = useSupportContact();
 
   const formRef = useRef<PlanTripFormSheetHandle>(null);
-  const fleetSheetRef = useRef<CompanyInfoSheetHandle>(null);
   const citiesSheetRef = useRef<CompanyInfoSheetHandle>(null);
 
   const bottomPad = Math.max(insets.bottom, Spacing.md);
@@ -114,9 +111,13 @@ const PlanTripScreen: React.FC = () => {
   const onButtonPress = useCallback(() => openForm('button'), [openForm]);
   const onBannerPress = useCallback(() => openForm('hero'), [openForm]);
 
-  const onExploreFleet = useCallback(
-    () => fleetSheetRef.current?.present(),
-    [],
+  const onViewFleet = useCallback(
+    () => navigation.navigate('FleetCatalog'),
+    [navigation],
+  );
+  const onFleetCategoryPress = useCallback(
+    (categoryId: string) => navigation.navigate('FleetCatalog', { categoryId }),
+    [navigation],
   );
   const onViewCities = useCallback(() => citiesSheetRef.current?.present(), []);
 
@@ -160,7 +161,10 @@ const PlanTripScreen: React.FC = () => {
               <HowItWorks steps={profile.steps} />
 
               <View style={styles.gap} />
-              <FleetSection fleet={profile.fleet} onExplore={onExploreFleet} />
+              <FleetSection
+                onViewAll={onViewFleet}
+                onCategoryPress={onFleetCategoryPress}
+              />
 
               <View style={styles.gap} />
               <FeaturesCarousel
@@ -225,14 +229,6 @@ const PlanTripScreen: React.FC = () => {
       {/* ── Sheets ─────────────────────────────────────────────── */}
       {profile ? (
         <>
-          <CompanyInfoSheet
-            ref={fleetSheetRef}
-            title={profile.fleet.title}
-            subtitle={profile.fleet.subtitle}
-          >
-            <FleetGroupsList groups={profile.fleet.groups} />
-          </CompanyInfoSheet>
-
           <CompanyInfoSheet
             ref={citiesSheetRef}
             title={profile.cities.title}

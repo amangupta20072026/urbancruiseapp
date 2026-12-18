@@ -9,8 +9,6 @@ export type {
 export type {
   CompanyClients,
   CompanyFeature,
-  CompanyFleetGroup,
-  CompanyFleetTile,
   CompanyHeader,
   CompanyIconKey,
   CompanyLogoLane,

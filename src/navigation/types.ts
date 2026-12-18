@@ -199,6 +199,15 @@ export type CustomerStackParamList = {
   /** Every vehicle option side by side; `focusOptionId` is highlighted. */
   CompareVehicles: { quotationId: QuotationId; focusOptionId: string };
 
+  // -----------------------------------------------------------------
+  // Fleet catalog (from Plan a Trip's "Our fleet"). Photos and text come
+  // from GET /config/fleet.
+  // -----------------------------------------------------------------
+  /** Every vehicle grouped by category; `categoryId` scrolls to a group. */
+  FleetCatalog: { categoryId?: string } | undefined;
+  /** One vehicle: photo, amenities, about, features and ideal-for. */
+  FleetVehicle: { vehicleId: string };
+
   /** Booking Details for one trip. `tripId` omitted → the booking's
    *  first trip (one-trip bookings, deep links). */
   BookingDetail: { bookingId: BookingId; tripId?: TripId };

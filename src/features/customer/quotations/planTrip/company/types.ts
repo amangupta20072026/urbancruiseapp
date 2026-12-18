@@ -90,21 +90,6 @@ export type CompanyStep = {
   tone: CompanyTone | string;
 };
 
-/** One tile of the 3 × 2 fleet grid on the page. */
-export type CompanyFleetTile = {
-  label: string;
-  icon: CompanyIconKey | string;
-};
-
-export type CompanyFleetGroup = {
-  id: string;
-  /** Group heading, e.g. "Cars". */
-  title: string;
-  icon: CompanyIconKey | string;
-  /** Vehicle types in this group, e.g. ["Car", "SUV", …]. */
-  types: string[];
-};
-
 export type CompanyFeature = {
   title: string;
   /** Short line under the title, e.g. "Clean, comfortable, safe". */
@@ -191,15 +176,6 @@ export type CompanyProfile = {
   header: CompanyHeader;
   slides: CompanySlide[];
   steps: CompanyStep[];
-  fleet: {
-    title: string;
-    /** Shown in the "Explore all" sheet. */
-    subtitle: string;
-    /** The tiles on the page (best kept to 6 for a 3 × 2 grid). */
-    featured: CompanyFleetTile[];
-    /** Every vehicle type, grouped, for the "Explore all" sheet. */
-    groups: CompanyFleetGroup[];
-  };
   features: {
     title: string;
     items: CompanyFeature[];

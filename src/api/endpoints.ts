@@ -30,6 +30,13 @@ export const endpoints = {
      * add a tour with a backend deploy and no app release.
      */
     spiritualTours: () => '/config/spiritual-tours',
+    /**
+     * Fleet catalog: categories and vehicles, each with a photo path
+     * served by the same backend under /config/fleet/images/. Public and
+     * cached like brochures, so ops can change a seat range or a photo
+     * with a backend deploy and no app release.
+     */
+    fleet: () => '/config/fleet',
   },
 
   auth: {
