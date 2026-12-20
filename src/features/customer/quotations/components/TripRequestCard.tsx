@@ -8,8 +8,8 @@
  *
  *   ┌──────────────────────────────────────────────┐
  *   │ Delhi → Jaipur                    [Received] │
- *   │ Round Trip · 12 Dec, 09:00 am · 4 passengers │
- *   │ Return: 14 Dec 2026                          │
+ *   │ 12 Dec 2026 · 4 passengers                   │
+ *   │ Drop date: 14 Dec 2026                       │
  *   │ ENQ-2026-00124                               │
  *   │ ──────────────────────────────────────────── │
  *   │ 📞 Our travel expert will call you           │
@@ -25,7 +25,6 @@ import { Colors, Radius, Shadows, Spacing, Typography } from '@theme';
 
 import {
   formatDate,
-  formatPickup,
   passengersLabel,
   routeLabel,
   type CustomerTripRequest,
@@ -37,8 +36,7 @@ type Props = {
 
 export const TripRequestCard: React.FC<Props> = ({ request }) => {
   const meta = [
-    request.tripTypeLabel,
-    formatPickup(request.pickupAt),
+    formatDate(new Date(request.pickupAt)),
     passengersLabel(request.passengers),
   ].join(' · ');
 
@@ -62,7 +60,7 @@ export const TripRequestCard: React.FC<Props> = ({ request }) => {
       <Text style={styles.meta}>{meta}</Text>
       {request.returnAt ? (
         <Text style={styles.meta}>
-          Return: {formatDate(new Date(request.returnAt))}
+          Drop date: {formatDate(new Date(request.returnAt))}
         </Text>
       ) : null}
       <Text style={styles.number}>{request.requestNumber}</Text>

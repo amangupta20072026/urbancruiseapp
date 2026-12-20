@@ -29,11 +29,7 @@ export type {
   TravelExecutive,
   TripType,
 } from './types';
-export type {
-  CustomerTripRequest,
-  PlanTripTypeOption,
-  TripRequestStatus,
-} from './planTrip';
+export type { CustomerTripRequest, TripRequestStatus } from './planTrip';
 
 // Shared with the Events tab on Customer Home (event transport form).
 export { formatDate, startOfDay } from './planTrip';

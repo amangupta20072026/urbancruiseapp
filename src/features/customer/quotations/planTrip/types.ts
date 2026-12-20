@@ -8,21 +8,8 @@
  * presales team calls the customer and the travel advisor prepares
  * the quotation. The app only creates it and shows its status.
  *
- * Trip types are plain strings decided by the backend (the dropdown
- * renders whatever list it sends), so `tripType` is a string and not
- * a fixed union.
  * ------------------------------------------------------------------
  */
-
-/** One option of the trip type dropdown, as sent by the backend. */
-export type PlanTripTypeOption = {
-  /** Value saved on the lead (varchar). */
-  value: string;
-  /** Text shown to the customer. */
-  label: string;
-  /** Not used by the form any more: the drop date is shown and required for every trip type. Kept so the backend list shape does not change. */
-  needsReturnDate: boolean;
-};
 
 /**
  * Customer-facing status of a trip request. Only "received" exists
@@ -38,11 +25,13 @@ export type CustomerTripRequest = {
    * Built from the Pinaak lead id, so presales finds it as Lead #124.
    */
   requestNumber: string;
-  tripType: string;
-  tripTypeLabel: string;
   pickupCity: string;
   dropCity: string;
-  /** Pickup date and time, ISO string. */
+  /**
+   * Pickup date, ISO string (the start of that day). The form asks for
+   * no pickup time and no trip type; the travel expert gets both on
+   * the call.
+   */
   pickupAt: string;
   /** Drop date (required for every trip type), ISO string. Field name stays `returnAt` to match the lead's data. */
   returnAt: string | null;

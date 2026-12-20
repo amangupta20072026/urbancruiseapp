@@ -11,17 +11,20 @@
  *   │ Where and when are you travelling?│
  *   ├───────────────────────────────────┤
  *   │ Don't want to fill the form?      │  ← Call / WhatsApp / Email
- *   │ Trip type, pickup, drop, date,    │
- *   │ time, drop date, passengers,      │  ← scrolls
+ *   │ Pickup city, drop city, pickup    │
+ *   │ date, drop date, passengers,      │  ← scrolls
  *   │ notes                             │
  *   ├───────────────────────────────────┤
  *   │ [        Send Enquiry  →        ] │  ← BottomSheetFooter
  *   └───────────────────────────────────┘
  *
- * FIELDS AND RULES — unchanged from the old full-screen form:
- *   All required except Notes. Drop date is shown for EVERY trip type from the start
- *   and is required for all of them. Errors show only after the first Send attempt. Pickup
- *   must be in the future; drop date not before pickup date.
+ * FIELDS AND RULES:
+ *   All required except Notes. There is no trip type and no pickup
+ *   time: the customer gives the cities, the pickup date, the drop
+ *   date and the passengers, and the travel expert asks for the rest
+ *   on the call. Errors show only after the first Send attempt. The
+ *   pickup date can't be before today; the drop date can't be before
+ *   the pickup date.
  *
  * DRAFT: form state lives in THIS component (outside the
  * BottomSheetModal, whose content unmounts on close), so closing the
@@ -34,9 +37,9 @@
  * BACK (Android): closes the sheet (draft kept) instead of leaving
  * the screen underneath.
  *
- * DATA (dummy for now): trip types from MOCK_PLAN_TRIP_TYPES, submit
- * to the in-memory store (submitTripRequest). Swap both for the API
- * when the backend is connected; this component keeps its shape.
+ * DATA (dummy for now): submit goes to the in-memory store
+ * (submitTripRequest). Swap it for the API when the backend is
+ * connected; this component keeps its shape.
  * ------------------------------------------------------------------ */
 import React, {
   forwardRef,
@@ -49,7 +52,6 @@ import React, {
 } from 'react';
 import {
   BackHandler,
-  Modal,
   Platform,
   Pressable,
   StyleSheet,
@@ -72,10 +74,8 @@ import {
   Calendar,
   CalendarCheck,
   ChevronDown,
-  Clock,
   MapPin,
   MessageSquare,
-  Route,
   Users,
   X,
 } from 'lucide-react-native';
@@ -83,15 +83,8 @@ import {
 import { Colors, Radius, Shadows, Spacing, Typography } from '@theme';
 
 import type { SupportContactActions } from '../company';
-import {
-  combineDateAndTime,
-  formatDate,
-  formatTime,
-  startOfDay,
-} from '../format';
-import { MOCK_PLAN_TRIP_TYPES } from '../mocks';
+import { formatDate, startOfDay } from '../format';
 import { submitTripRequest } from '../store';
-import type { PlanTripTypeOption } from '../types';
 import { TalkToUsCard } from './TalkToUsCard';
 
 /* ================================================================
@@ -143,19 +136,15 @@ export const PlanTripFormSheet = forwardRef<PlanTripFormSheetHandle, Props>(
     );
 
     /* -------- Form state (survives closing the sheet) -------- */
-    const [tripType, setTripType] = useState<PlanTripTypeOption | null>(null);
     const [pickupCity, setPickupCity] = useState('');
     const [dropCity, setDropCity] = useState('');
     const [pickupDate, setPickupDate] = useState<Date | null>(null);
-    const [pickupTime, setPickupTime] = useState<Date | null>(null);
     const [returnDate, setReturnDate] = useState<Date | null>(null);
     const [passengers, setPassengers] = useState('');
     const [notes, setNotes] = useState('');
 
     /* -------- Picker UI state -------- */
-    const [showTripTypePicker, setShowTripTypePicker] = useState(false);
     const [showPickupDatePicker, setShowPickupDatePicker] = useState(false);
-    const [showPickupTimePicker, setShowPickupTimePicker] = useState(false);
     const [showReturnDatePicker, setShowReturnDatePicker] = useState(false);
 
     const [triedSubmit, setTriedSubmit] = useState(false);
@@ -182,25 +171,18 @@ export const PlanTripFormSheet = forwardRef<PlanTripFormSheetHandle, Props>(
     }, []);
 
     /* -------- Handlers -------- */
-    const onTripTypeSelect = useCallback((option: PlanTripTypeOption) => {
-      setTripType(option);
-      setShowTripTypePicker(false);
-    }, []);
-
     /* -------- Validation -------- */
     const errors = useMemo(() => {
-      const pickupAt =
-        pickupDate && pickupTime
-          ? combineDateAndTime(pickupDate, pickupTime)
-          : null;
       const passengerCount = Number(passengers);
       return {
-        tripType: tripType === null,
         pickupCity: pickupCity.trim().length === 0,
         dropCity: dropCity.trim().length === 0,
         pickupDate: pickupDate === null,
-        pickupTime: pickupTime === null,
-        pickupInPast: pickupAt !== null && pickupAt.getTime() <= Date.now(),
+        // The picker already starts at today; this catches a draft kept
+        // open past midnight.
+        pickupInPast:
+          pickupDate !== null &&
+          startOfDay(pickupDate).getTime() < startOfDay(new Date()).getTime(),
         returnDate: returnDate === null,
         returnBeforePickup:
           returnDate !== null &&
@@ -211,32 +193,22 @@ export const PlanTripFormSheet = forwardRef<PlanTripFormSheetHandle, Props>(
           !Number.isInteger(passengerCount) ||
           passengerCount <= 0,
       };
-    }, [
-      tripType,
-      pickupCity,
-      dropCity,
-      pickupDate,
-      pickupTime,
-      returnDate,
-      passengers,
-    ]);
+    }, [pickupCity, dropCity, pickupDate, returnDate, passengers]);
 
     const hasErrors = Object.values(errors).some(Boolean);
     const showError = (key: keyof typeof errors) => triedSubmit && errors[key];
 
     const onSubmit = useCallback(() => {
       setTriedSubmit(true);
-      if (hasErrors || !tripType || !pickupDate || !pickupTime || !returnDate) {
+      if (hasErrors || !pickupDate || !returnDate) {
         return;
       }
 
       const trimmedNotes = notes.trim();
       const request = submitTripRequest({
-        tripType: tripType.value,
-        tripTypeLabel: tripType.label,
         pickupCity: pickupCity.trim(),
         dropCity: dropCity.trim(),
-        pickupAt: combineDateAndTime(pickupDate, pickupTime).toISOString(),
+        pickupAt: startOfDay(pickupDate).toISOString(),
         returnAt: startOfDay(returnDate).toISOString(),
         passengers: Number(passengers),
         notes: trimmedNotes.length > 0 ? trimmedNotes : null,
@@ -246,9 +218,7 @@ export const PlanTripFormSheet = forwardRef<PlanTripFormSheetHandle, Props>(
       onSubmitted(request.id);
     }, [
       hasErrors,
-      tripType,
       pickupDate,
-      pickupTime,
       notes,
       pickupCity,
       dropCity,
@@ -363,19 +333,6 @@ export const PlanTripFormSheet = forwardRef<PlanTripFormSheetHandle, Props>(
 
             <View style={styles.groupGap} />
 
-            <FieldLabel text="Trip Type" required />
-            <PressableRow
-              LeadingIcon={Route}
-              placeholder="Select trip type"
-              value={tripType?.label ?? ''}
-              onPress={() => setShowTripTypePicker(true)}
-              hasError={showError('tripType')}
-              trailingChevron
-              accessibilityLabel="Trip type"
-            />
-
-            <View style={styles.fieldGap} />
-
             <FieldLabel text="Pickup City" required />
             <InputRow
               LeadingIcon={MapPin}
@@ -406,35 +363,18 @@ export const PlanTripFormSheet = forwardRef<PlanTripFormSheetHandle, Props>(
 
             <View style={styles.fieldGap} />
 
-            <View style={styles.row}>
-              <View style={styles.rowItem}>
-                <FieldLabel text="Pickup Date" required />
-                <PressableRow
-                  LeadingIcon={Calendar}
-                  placeholder="Select date"
-                  value={pickupDate ? formatDate(pickupDate) : ''}
-                  onPress={() => setShowPickupDatePicker(true)}
-                  hasError={showError('pickupDate')}
-                  accessibilityLabel="Pickup date"
-                />
-              </View>
-              <View style={styles.rowItem}>
-                <FieldLabel text="Pickup Time" required />
-                <PressableRow
-                  LeadingIcon={Clock}
-                  placeholder="Select time"
-                  value={pickupTime ? formatTime(pickupTime) : ''}
-                  onPress={() => setShowPickupTimePicker(true)}
-                  hasError={
-                    showError('pickupTime') || showError('pickupInPast')
-                  }
-                  accessibilityLabel="Pickup time"
-                />
-              </View>
-            </View>
+            <FieldLabel text="Pickup Date" required />
+            <PressableRow
+              LeadingIcon={Calendar}
+              placeholder="Select date"
+              value={pickupDate ? formatDate(pickupDate) : ''}
+              onPress={() => setShowPickupDatePicker(true)}
+              hasError={showError('pickupDate') || showError('pickupInPast')}
+              accessibilityLabel="Pickup date"
+            />
             {showError('pickupInPast') ? (
               <Text style={styles.errorText}>
-                Pickup time has already passed. Choose a later time.
+                Pickup date has already passed. Choose today or a later date.
               </Text>
             ) : null}
 
@@ -516,17 +456,6 @@ export const PlanTripFormSheet = forwardRef<PlanTripFormSheetHandle, Props>(
               onDismiss={() => setShowPickupDatePicker(false)}
             />
           ) : null}
-          {showPickupTimePicker ? (
-            <DateTimePicker
-              value={pickupTime ?? new Date()}
-              mode="time"
-              onValueChange={(_event, selected) => {
-                setShowPickupTimePicker(false);
-                setPickupTime(selected);
-              }}
-              onDismiss={() => setShowPickupTimePicker(false)}
-            />
-          ) : null}
           {showReturnDatePicker ? (
             <DateTimePicker
               value={returnDate ?? pickupDate ?? new Date()}
@@ -540,15 +469,6 @@ export const PlanTripFormSheet = forwardRef<PlanTripFormSheetHandle, Props>(
             />
           ) : null}
         </BottomSheetModal>
-
-        {/* Outside the sheet so it stacks above it. */}
-        <TripTypePickerModal
-          visible={showTripTypePicker}
-          options={MOCK_PLAN_TRIP_TYPES}
-          selected={tripType?.value ?? null}
-          onSelect={onTripTypeSelect}
-          onDismiss={() => setShowTripTypePicker(false)}
-        />
       </>
     );
   },
@@ -653,55 +573,6 @@ const PressableRow: React.FC<PressableRowProps> = ({
       <ChevronDown size={18} color={Colors.textTertiary} strokeWidth={2} />
     ) : null}
   </Pressable>
-);
-
-/* -------- Trip type picker -------------------------------------- */
-
-const TripTypePickerModal: React.FC<{
-  visible: boolean;
-  options: readonly PlanTripTypeOption[];
-  selected: string | null;
-  onSelect: (option: PlanTripTypeOption) => void;
-  onDismiss: () => void;
-}> = ({ visible, options, selected, onSelect, onDismiss }) => (
-  <Modal
-    visible={visible}
-    transparent
-    animationType="fade"
-    onRequestClose={onDismiss}
-  >
-    <Pressable style={styles.modalBackdrop} onPress={onDismiss}>
-      <Pressable style={styles.modalSheet} onPress={() => undefined}>
-        <View style={styles.modalHandle} />
-        <Text style={styles.modalTitle}>Trip Type</Text>
-        {options.map(opt => {
-          const isActive = opt.value === selected;
-          return (
-            <Pressable
-              key={opt.value}
-              onPress={() => onSelect(opt)}
-              style={({ pressed }) => [
-                styles.modalOption,
-                isActive && styles.modalOptionActive,
-                pressed && styles.pressed,
-              ]}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: isActive }}
-            >
-              <Text
-                style={[
-                  styles.modalOptionText,
-                  isActive && styles.modalOptionTextActive,
-                ]}
-              >
-                {opt.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </Pressable>
-    </Pressable>
-  </Modal>
 );
 
 /* ================================================================
@@ -809,13 +680,6 @@ const styles = StyleSheet.create({
   placeholderText: {
     color: Colors.textTertiary,
   },
-  row: {
-    flexDirection: 'row',
-    gap: Spacing.md,
-  },
-  rowItem: {
-    flex: 1,
-  },
   textareaWrap: {
     flexDirection: 'row',
     gap: Spacing.sm,
@@ -864,51 +728,6 @@ const styles = StyleSheet.create({
   submitText: {
     ...Typography.button,
     color: Colors.textOnPrimary,
-    fontWeight: '700',
-  },
-
-  /* Trip type modal */
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: Colors.overlay,
-    justifyContent: 'flex-end',
-  },
-  modalSheet: {
-    backgroundColor: Colors.surface,
-    borderTopLeftRadius: Radius.xl,
-    borderTopRightRadius: Radius.xl,
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.sm,
-    paddingBottom: Spacing.xl,
-  },
-  modalHandle: {
-    width: 40,
-    height: 4,
-    borderRadius: Radius.pill,
-    backgroundColor: Colors.border,
-    alignSelf: 'center',
-    marginBottom: Spacing.md,
-  },
-  modalTitle: {
-    ...Typography.subtitle,
-    color: Colors.textPrimary,
-    fontWeight: '700',
-    marginBottom: Spacing.sm,
-  },
-  modalOption: {
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.sm,
-    borderRadius: Radius.sm,
-  },
-  modalOptionActive: {
-    backgroundColor: Colors.primaryTint,
-  },
-  modalOptionText: {
-    ...Typography.body,
-    color: Colors.textPrimary,
-  },
-  modalOptionTextActive: {
-    color: Colors.primary,
     fontWeight: '700',
   },
 

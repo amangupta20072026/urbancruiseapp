@@ -3,20 +3,19 @@
  * PlanTripSuccessScreen  (Customer)
  * ------------------------------------------------------------------
  * Shown after "Plan a Trip" is submitted. Confirms the request was
- * received, shows the enquiry number and trip, and tells the
+ * received, shows the enquiry number, and tells the
  * customer what happens next: our travel expert calls them, prepares
  * the quotation, and the quotation appears in the Quotations tab.
  *
  * ROUTE CONTRACT:
  *   Registered as "QuotationSuccess". params.requestId is the trip
- *   request id from PlanTripScreen; the enquiry number and trip are
+ *   request id from PlanTripScreen; the enquiry number is
  *   read from the Plan a Trip store. If the request can't be found,
  *   the screen still works and shows the id it was given.
  *
- * CTAs:
- *   "View My Enquiries" → Quotations tab (the enquiry is listed there)
- *   "Back to Home"      → Home tab
- *   Both reset the stack, so Back never returns to this screen.
+ * CTA:
+ *   "Back to Home" → Home tab. It resets the stack, so Back never
+ *   returns to this screen.
  *
  * LAYOUT — single viewport, no scroll. CTAs are pinned to the bottom
  * with `marginTop: 'auto'`; any new block must trim another one.
@@ -34,7 +33,6 @@ import {
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   Check,
-  ChevronRight,
   ClipboardCheck,
   Copy,
   FileText,
@@ -43,10 +41,10 @@ import {
 import Clipboard from '@react-native-clipboard/clipboard';
 
 import { SafeScreen } from '@shared/components';
-import { Colors, Radius, Shadows, Spacing, Typography } from '@theme';
+import { Colors, Radius, Spacing, Typography } from '@theme';
 import type { CustomerStackParamList } from '@navigation/types';
 
-import { formatPickup, getTripRequest, routeLabel } from '../planTrip';
+import { getTripRequest } from '../planTrip';
 
 type Nav = NativeStackNavigationProp<
   CustomerStackParamList,
@@ -78,9 +76,6 @@ const PlanTripSuccessScreen: React.FC = () => {
 
   const request = getTripRequest(requestId);
   const displayNumber = request?.requestNumber ?? requestId;
-  const tripSummary = request
-    ? `${routeLabel(request)} · ${formatPickup(request.pickupAt)}`
-    : null;
 
   /* Copy feedback: the icon flips to a check for a short time. The
    * timer is cleared on unmount so it never sets state afterwards. */
@@ -100,31 +95,22 @@ const PlanTripSuccessScreen: React.FC = () => {
     copyTimer.current = setTimeout(() => setCopied(false), COPIED_FEEDBACK_MS);
   }, [displayNumber]);
 
-  const resetToTab = useCallback(
-    (tab: 'Home' | 'Quotations') => {
-      navigation.dispatch(
-        CommonActions.reset({
-          index: 0,
-          routes: [
-            {
-              name: 'CustomerTabs',
-              state: {
-                index: 0,
-                routes: [{ name: tab }],
-              },
+  const goToHome = useCallback(() => {
+    navigation.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [
+          {
+            name: 'CustomerTabs',
+            state: {
+              index: 0,
+              routes: [{ name: 'Home' }],
             },
-          ],
-        }),
-      );
-    },
-    [navigation],
-  );
-
-  const goToQuotationsTab = useCallback(
-    () => resetToTab('Quotations'),
-    [resetToTab],
-  );
-  const goToHome = useCallback(() => resetToTab('Home'), [resetToTab]);
+          },
+        ],
+      }),
+    );
+  }, [navigation]);
 
   return (
     <SafeScreen edges={['top', 'bottom']} backgroundColor={Colors.background}>
@@ -171,11 +157,6 @@ const PlanTripSuccessScreen: React.FC = () => {
           <View style={styles.requestIdBody}>
             <Text style={styles.requestIdLabel}>Enquiry ID</Text>
             <Text style={styles.requestIdValue}>{displayNumber}</Text>
-            {tripSummary ? (
-              <Text style={styles.requestTrip} numberOfLines={1}>
-                {tripSummary}
-              </Text>
-            ) : null}
           </View>
           <Pressable
             onPress={onCopy}
@@ -226,22 +207,6 @@ const PlanTripSuccessScreen: React.FC = () => {
 
         {/* ── CTAs (pinned to bottom via marginTop: 'auto') ─ */}
         <View style={styles.ctaStack}>
-          <Pressable
-            onPress={goToQuotationsTab}
-            style={({ pressed }) => [
-              styles.primaryBtn,
-              pressed && styles.pressed,
-            ]}
-            accessibilityRole="button"
-          >
-            <Text style={styles.primaryBtnText}>View My Enquiries</Text>
-            <ChevronRight
-              size={18}
-              color={Colors.textOnPrimary}
-              strokeWidth={2.5}
-            />
-          </Pressable>
-
           <Pressable
             onPress={goToHome}
             style={({ pressed }) => [
@@ -370,10 +335,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 0.5,
   },
-  requestTrip: {
-    ...Typography.caption,
-    color: Colors.textSecondary,
-  },
   copyBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -459,21 +420,6 @@ const styles = StyleSheet.create({
     marginTop: 'auto',
     paddingTop: Spacing.md,
     gap: Spacing.sm,
-  },
-  primaryBtn: {
-    height: 48,
-    borderRadius: Radius.md,
-    backgroundColor: Colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexDirection: 'row',
-    gap: Spacing.sm,
-    ...Shadows.sm,
-  },
-  primaryBtnText: {
-    ...Typography.button,
-    color: Colors.textOnPrimary,
-    fontWeight: '700',
   },
   outlineBtn: {
     height: 48,

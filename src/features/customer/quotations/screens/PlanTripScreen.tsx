@@ -32,7 +32,7 @@
  * DATA (dummy for now):
  *   - Company content (incl. offices): useCompanyProfile →
  *     MOCK_COMPANY_PROFILE.
- *   - Trip types + submit: MOCK_PLAN_TRIP_TYPES + in-memory store.
+ *   - Submit: in-memory store (submitTripRequest).
  *   - Call / WhatsApp / Email: the support contacts the app already
  *     gets from /config/app (real, not dummy).
  * ------------------------------------------------------------------
