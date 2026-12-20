@@ -11,7 +11,9 @@
  *   │         Pushback seats …   [9–26 Seater]    │
  *   └─────────────────────────────────────────────┘
  *
- * Tapping a row opens FleetVehicle (the vehicle details).
+ * Tapping a row opens FleetVehicle (the vehicle details). A "Need help
+ * choosing?" card under the list opens the Support screen (call /
+ * WhatsApp / email) through "Contact Us".
  *
  *   loading (no cache) → skeleton rows
  *   error   (no cache) → ErrorView + Try again
@@ -33,6 +35,7 @@ import {
 import { Colors, Radius, Spacing } from '@theme';
 import type { CustomerStackParamList } from '@navigation/types';
 
+import { FleetHelpCard } from '../components/FleetHelpCard';
 import { VehicleRow } from '../components/VehicleRow';
 import { useFleet } from '../hooks/useFleet';
 
@@ -46,6 +49,10 @@ const FleetCategoryScreen: React.FC = () => {
   const category = findCategory(categoryId);
 
   const onBack = useCallback(() => navigation.goBack(), [navigation]);
+  const onContactPress = useCallback(
+    () => navigation.navigate('Support'),
+    [navigation],
+  );
   const onVehiclePress = useCallback(
     (vehicleId: string) => navigation.navigate('FleetVehicle', { vehicleId }),
     [navigation],
@@ -90,6 +97,7 @@ const FleetCategoryScreen: React.FC = () => {
             onPress={onVehiclePress}
           />
         ))}
+        <FleetHelpCard onContactPress={onContactPress} />
       </ScrollView>
     );
   }
