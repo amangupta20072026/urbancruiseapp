@@ -163,7 +163,6 @@ export const MOCK_COMPANY_PROFILE: CompanyProfile = {
       'Chennai',
       'Kochi',
     ],
-    highlighted: ['Delhi'],
   },
 
   social: {
