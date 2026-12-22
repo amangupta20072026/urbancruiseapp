@@ -15,6 +15,12 @@
  * ------------------------------------------------------------------ */
 import type { CompanyProfile } from './types';
 
+const STEP_IMAGE_ENQUIRY = require('@assets/images/how-it-works-1-enquiry.png');
+const STEP_IMAGE_SELECT = require('@assets/images/how-it-works-2-select-vehicle.png');
+const STEP_IMAGE_BOOK = require('@assets/images/how-it-works-3-book-vehicle.png');
+/** The three step illustrations are 336 × 380. */
+const STEP_IMAGE_ASPECT_RATIO = 336 / 380;
+
 const CLIENT_LOGO_LANE_1 = require('@assets/images/trusted-companies-lane-1.png');
 const CLIENT_LOGO_LANE_2 = require('@assets/images/trusted-companies-lane-2.png');
 /** Both lane images are 1252 × 100. */
@@ -75,22 +81,22 @@ export const MOCK_COMPANY_PROFILE: CompanyProfile = {
 
   steps: [
     {
-      title: 'Plan your trip',
-      text: 'Where, when, how many',
-      icon: 'plan',
-      tone: 'green',
+      title: 'Enquiry',
+      text: 'Share your Travel Plan with us through Call, Email, Whatsapp, Request a Quote',
+      image: STEP_IMAGE_ENQUIRY,
+      aspectRatio: STEP_IMAGE_ASPECT_RATIO,
     },
     {
-      title: 'Expert calls you',
-      text: 'Best options and quote',
-      icon: 'call',
-      tone: 'orange',
+      title: 'Select Vehicle',
+      text: 'Our Team will provide Best Suitable Vehicle Options with Best Value Pricing.',
+      image: STEP_IMAGE_SELECT,
+      aspectRatio: STEP_IMAGE_ASPECT_RATIO,
     },
     {
-      title: 'Enjoy your journey',
-      text: 'Pay advance and travel',
-      icon: 'celebrate',
-      tone: 'blue',
+      title: 'Book Vehicle',
+      text: 'Book our Economy to Royal Quality Vehicles on Rent & Enjoy a memorable journey.',
+      image: STEP_IMAGE_BOOK,
+      aspectRatio: STEP_IMAGE_ASPECT_RATIO,
     },
   ],
 

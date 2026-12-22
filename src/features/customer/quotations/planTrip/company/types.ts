@@ -84,10 +84,14 @@ export type CompanySlide = {
 };
 
 export type CompanyStep = {
+  /** Step name, e.g. "Enquiry". Shown in capitals. */
   title: string;
+  /** One or two short sentences under the title. */
   text: string;
-  icon: CompanyIconKey | string;
-  tone: CompanyTone | string;
+  /** The step's illustration. */
+  image: ImageSourcePropType;
+  /** width / height of `image` (needed for remote images). */
+  aspectRatio: number;
 };
 
 export type CompanyFeature = {

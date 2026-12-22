@@ -12,7 +12,7 @@
  *   PromoCarousel     — 4 hero cards: 12 vehicle types,
  *                       21 cities, 500+ companies, 4000+ reviews
  *   TalkToUsCard      — Call / WhatsApp / Email instead of the form
- *   HowItWorks        — 3 steps side by side
+ *   HowItWorks        — 3 step cards with illustrations
  *   FleetSection      — category cards from the backend, "View all" → Fleet screen
  *   FeaturesCarousel  — "Why Urban Cruise", swiped sideways
  *   CitiesSection     — banner card + 12 cities, "View all" → cities sheet

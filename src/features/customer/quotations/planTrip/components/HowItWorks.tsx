@@ -1,37 +1,42 @@
 /**
  * ------------------------------------------------------------------
- * HowItWorks — what happens after the customer sends the form
+ * HowItWorks — the three steps from enquiry to booking
  * ------------------------------------------------------------------
- *      ①              ②              ③
- *    (📅) · · · · · (📞) · · · · · (🎉)
- *   Plan your     Expert calls    Enjoy your
- *     trip           you           journey
+ *   ▌How it works
+ *   ①┌──────────────────────────────────────────┐
+ *    │ [illustration]  ENQUIRY                  │
+ *    │                 Share your Travel Plan … │
+ *    └──────────────────────────────────────────┘
+ *   ②┌──────────────────────────────────────────┐
+ *    │ [illustration]  SELECT VEHICLE           │
+ *    └──────────────────────────────────────────┘
+ *   ③ …
  *
- * Three steps side by side in one card, joined by a dotted line
- * behind the icons. The dotted line is made of small dots (not a
- * dashed border — dashed single-side borders render badly on
- * Android). Built for 3 steps; more steps still lay out, just
- * narrower.
+ * One card per step: an illustration on the left, the title and a
+ * short line on the right, and a gold number badge that hangs over the
+ * card's top-left edge. Steps stack vertically so the text stays easy
+ * to read on a narrow phone. The text and the pictures come from the
+ * company profile (steps).
  * ------------------------------------------------------------------ */
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
-import { Colors, Radius, Spacing, Typography } from '@theme';
+import { Colors, Spacing, Typography } from '@theme';
 
-import { cardSurface, iconTile } from '../cardStyle';
+import { cardSurface } from '../cardStyle';
 
 import type { CompanyStep } from '../company';
-import { companyIcon } from './companyIcons';
-import { toneColors } from './companyTones';
 import { SectionHeading } from './SectionHeading';
 
 type Props = {
   steps: CompanyStep[];
 };
 
-const BUBBLE = 56;
-const CARD_PADDING_TOP = Spacing.lg;
-const DOT_COUNT = 22;
+/** Width of the illustration; its height follows the step's aspect ratio. */
+const ILLUSTRATION_WIDTH = 116;
+/** How far the number badge hangs above the card. */
+const BADGE_SIZE = 34;
+const BADGE_OVERHANG = 14;
 
 export const HowItWorks: React.FC<Props> = ({ steps }) => {
   if (steps.length === 0) return null;
@@ -39,43 +44,41 @@ export const HowItWorks: React.FC<Props> = ({ steps }) => {
   return (
     <View>
       <SectionHeading title="How it works" />
-      <View style={styles.card}>
-        {steps.length > 1 ? (
-          <View
-            style={styles.dotLine}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          >
-            {Array.from({ length: DOT_COUNT }, (_, i) => (
-              <View key={i} style={styles.dot} />
-            ))}
-          </View>
-        ) : null}
-
+      <View style={styles.list}>
         {steps.map((step, index) => {
-          const Icon = companyIcon(step.icon);
-          const tone = toneColors(step.tone);
+          const illustrationStyle = {
+            aspectRatio: step.aspectRatio > 0 ? step.aspectRatio : 1,
+          };
           return (
             <View
               key={`${index}-${step.title}`}
-              style={styles.step}
+              style={styles.card}
               accessible
               accessibilityLabel={`Step ${index + 1}: ${step.title}. ${
                 step.text
               }`}
             >
-              <View style={[styles.bubble, { backgroundColor: tone.bg }]}>
-                <Icon size={26} color={tone.fg} strokeWidth={2} />
-                <View style={styles.number}>
-                  <Text style={styles.numberText}>{index + 1}</Text>
-                </View>
+              <View
+                style={styles.badge}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              >
+                <Text style={styles.badgeText}>{index + 1}</Text>
               </View>
-              <Text style={styles.title} numberOfLines={2}>
-                {step.title}
-              </Text>
-              <Text style={styles.text} numberOfLines={2}>
-                {step.text}
-              </Text>
+
+              <Image
+                source={step.image}
+                style={[styles.illustration, illustrationStyle]}
+                resizeMode="contain"
+                accessibilityIgnoresInvertColors
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              />
+
+              <View style={styles.text}>
+                <Text style={styles.title}>{step.title}</Text>
+                <Text style={styles.description}>{step.text}</Text>
+              </View>
             </View>
           );
         })}
@@ -85,69 +88,53 @@ export const HowItWorks: React.FC<Props> = ({ steps }) => {
 };
 
 const styles = StyleSheet.create({
+  list: {
+    // Room above each card for the badge that hangs over its edge.
+    gap: Spacing.lg + BADGE_OVERHANG,
+    paddingTop: BADGE_OVERHANG,
+  },
   card: {
     ...cardSurface,
     flexDirection: 'row',
-    paddingTop: CARD_PADDING_TOP,
-    paddingBottom: Spacing.lg,
-    paddingHorizontal: Spacing.xs,
-  },
-  dotLine: {
-    position: 'absolute',
-    top: CARD_PADDING_TOP + BUBBLE / 2 - 1,
-    left: '22%',
-    right: '22%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  dot: {
-    width: 3,
-    height: 3,
-    borderRadius: 1.5,
-    backgroundColor: Colors.primaryLight,
-  },
-  step: {
-    flex: 1,
     alignItems: 'center',
-    paddingHorizontal: Spacing.xs,
+    gap: Spacing.md,
+    padding: Spacing.md,
   },
-  bubble: {
-    ...iconTile(BUBBLE),
-    // Ring in the card colour so the dotted line stops at the edge.
-    borderWidth: 3,
-    borderColor: Colors.surface,
-  },
-  number: {
+  badge: {
     position: 'absolute',
-    top: -6,
-    right: -6,
-    width: 22,
-    height: 22,
-    borderRadius: Radius.circle,
-    backgroundColor: Colors.primaryDark,
+    top: -BADGE_OVERHANG,
+    left: Spacing.md,
+    width: BADGE_SIZE,
+    height: BADGE_SIZE,
+    borderRadius: BADGE_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: Colors.surface,
+    // The brand gold at about 35 % opacity.
+    backgroundColor: `${Colors.secondary}59`,
+    zIndex: 1,
   },
-  numberText: {
-    ...Typography.caption,
-    fontSize: 11,
-    lineHeight: 14,
-    color: Colors.textOnPrimary,
+  badgeText: {
+    ...Typography.body,
+    color: Colors.pendingDark,
     fontWeight: '800',
+    includeFontPadding: false,
   },
-  title: {
-    ...Typography.bodySmall,
-    color: Colors.textPrimary,
-    fontWeight: '700',
-    textAlign: 'center',
-    marginTop: Spacing.sm,
+  illustration: {
+    width: ILLUSTRATION_WIDTH,
   },
   text: {
-    ...Typography.caption,
+    flex: 1,
+    gap: Spacing.xs,
+  },
+  title: {
+    ...Typography.body,
+    color: Colors.textPrimary,
+    fontWeight: '800',
+    letterSpacing: 0.3,
+    textTransform: 'uppercase',
+  },
+  description: {
+    ...Typography.bodySmall,
     color: Colors.textSecondary,
-    textAlign: 'center',
-    marginTop: 2,
   },
 });
