@@ -84,7 +84,7 @@ export type CompanySlide = {
 };
 
 export type CompanyStep = {
-  /** Step name, e.g. "Enquiry". Shown in capitals. */
+  /** Step name, e.g. "Enquiry". */
   title: string;
   /** One or two short sentences under the title. */
   text: string;
@@ -198,6 +198,8 @@ export type CompanyProfile = {
   };
   social: {
     title: string;
+    /** Line under the title. */
+    subtitle: string;
     items: CompanySocial[];
   };
   offices: {

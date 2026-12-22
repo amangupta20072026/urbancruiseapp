@@ -12,47 +12,55 @@ import { Colors, Radius, Spacing, Typography } from '@theme';
 
 type Props = {
   title: string;
+  /** Optional line under the title. */
+  subtitle?: string;
   actionLabel?: string;
   onActionPress?: () => void;
 };
 
 export const SectionHeading: React.FC<Props> = ({
   title,
+  subtitle,
   actionLabel,
   onActionPress,
 }) => (
-  <View style={styles.row}>
-    <View style={styles.titleRow}>
-      <View
-        style={styles.accent}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      />
-      <Text style={styles.title} accessibilityRole="header">
-        {title}
-      </Text>
+  <View style={styles.container}>
+    <View style={styles.row}>
+      <View style={styles.titleRow}>
+        <View
+          style={styles.accent}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        />
+        <Text style={styles.title} accessibilityRole="header">
+          {title}
+        </Text>
+      </View>
+      {actionLabel && onActionPress ? (
+        <Pressable
+          onPress={onActionPress}
+          style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={`${actionLabel}, ${title}`}
+        >
+          <Text style={styles.actionText}>{actionLabel}</Text>
+          <ArrowRight size={15} color={Colors.primaryDark} strokeWidth={2.5} />
+        </Pressable>
+      ) : null}
     </View>
-    {actionLabel && onActionPress ? (
-      <Pressable
-        onPress={onActionPress}
-        style={({ pressed }) => [styles.action, pressed && styles.pressed]}
-        hitSlop={8}
-        accessibilityRole="button"
-        accessibilityLabel={`${actionLabel}, ${title}`}
-      >
-        <Text style={styles.actionText}>{actionLabel}</Text>
-        <ArrowRight size={15} color={Colors.primaryDark} strokeWidth={2.5} />
-      </Pressable>
-    ) : null}
+    {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
   </View>
 );
 
 const styles = StyleSheet.create({
+  container: {
+    marginBottom: Spacing.md,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: Spacing.md,
   },
   titleRow: {
     flexDirection: 'row',
@@ -73,6 +81,11 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
     fontWeight: '700',
     flexShrink: 1,
+  },
+  subtitle: {
+    ...Typography.bodySmall,
+    color: Colors.textSecondary,
+    marginTop: Spacing.xs,
   },
   action: {
     flexDirection: 'row',

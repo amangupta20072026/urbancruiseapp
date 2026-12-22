@@ -4,10 +4,12 @@
  * ------------------------------------------------------------------
  *   Our fleet                                  View all →
  *   Find the perfect vehicle for every journey.
- *   [01. Cars & SUVs                      ›]
- *   [02. Luxury Cars & SUVs               ›]
- *   [03. Vans & Group Vehicles            ›]
- *   [04. Buses                            ›]
+ *   [Car & SUVs                         ›]
+ *   [Luxury Cars, SUVs, Vans            ›]
+ *   [Tempo Traveller                    ›]
+ *   [Urbania                            ›]
+ *   [Mini Bus                           ›]
+ *   [Luxury Buses                       ›]
  *   [Well maintained · 24/7 support · Experienced drivers]
  *
  * The catalog comes from the backend (GET /config/fleet):
@@ -59,11 +61,10 @@ export const FleetSection: React.FC<Props> = ({
             <Skeleton height={112} radius={Radius.lg} />
           </>
         ) : (
-          categories.map((category, index) => (
+          categories.map(category => (
             <FleetCategoryCard
               key={category.id}
               category={category}
-              index={index}
               onPress={onCategoryPress}
             />
           ))

@@ -18,8 +18,8 @@ import type { CompanyProfile } from './types';
 const STEP_IMAGE_ENQUIRY = require('@assets/images/how-it-works-1-enquiry.png');
 const STEP_IMAGE_SELECT = require('@assets/images/how-it-works-2-select-vehicle.png');
 const STEP_IMAGE_BOOK = require('@assets/images/how-it-works-3-book-vehicle.png');
-/** The three step illustrations are 336 × 380. */
-const STEP_IMAGE_ASPECT_RATIO = 336 / 380;
+/** The three step illustrations are 1302 × 1208. */
+const STEP_IMAGE_ASPECT_RATIO = 1302 / 1208;
 
 const CLIENT_LOGO_LANE_1 = require('@assets/images/trusted-companies-lane-1.png');
 const CLIENT_LOGO_LANE_2 = require('@assets/images/trusted-companies-lane-2.png');
@@ -82,7 +82,7 @@ export const MOCK_COMPANY_PROFILE: CompanyProfile = {
   steps: [
     {
       title: 'Enquiry',
-      text: 'Share your Travel Plan with us through Call, Email, Whatsapp, Request a Quote',
+      text: 'Share your Travel Plan with us through Call, Email, WhatsApp, Request a Quote.',
       image: STEP_IMAGE_ENQUIRY,
       aspectRatio: STEP_IMAGE_ASPECT_RATIO,
     },
@@ -93,7 +93,7 @@ export const MOCK_COMPANY_PROFILE: CompanyProfile = {
       aspectRatio: STEP_IMAGE_ASPECT_RATIO,
     },
     {
-      title: 'Book Vehicle',
+      title: 'Book Vehicle & Enjoy Your Trip',
       text: 'Book our Economy to Royal Quality Vehicles on Rent & Enjoy a memorable journey.',
       image: STEP_IMAGE_BOOK,
       aspectRatio: STEP_IMAGE_ASPECT_RATIO,
@@ -172,7 +172,8 @@ export const MOCK_COMPANY_PROFILE: CompanyProfile = {
   },
 
   social: {
-    title: 'Loved by travellers',
+    title: 'Stay connected',
+    subtitle: 'Follow us for offers, updates and travel inspiration.',
     items: [
       {
         platform: 'google',

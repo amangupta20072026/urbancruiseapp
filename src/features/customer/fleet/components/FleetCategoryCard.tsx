@@ -1,7 +1,7 @@
 /**
  * FleetCategoryCard — one category on the Plan a Trip page.
  *   ┌────────────────────────────────────────┐
- *   │ [photos]   01. Cars & SUVs           › │
+ *   │ [photos]   Car & SUVs           › │
  *   │            Sedan • SUV • MUV           │
  *   │            [4–7 Seater]                │
  *   └────────────────────────────────────────┘
@@ -19,18 +19,11 @@ import { VehicleImage } from './VehicleImage';
 
 type Props = {
   category: FleetCategory;
-  /** 0-based position, shown as "01.", "02." … */
-  index: number;
   onPress: (categoryId: string) => void;
 };
 
-export const FleetCategoryCard: React.FC<Props> = ({
-  category,
-  index,
-  onPress,
-}) => {
+export const FleetCategoryCard: React.FC<Props> = ({ category, onPress }) => {
   const [first, second] = category.heroVehicles;
-  const number = String(index + 1).padStart(2, '0');
 
   return (
     <Pressable
@@ -53,7 +46,7 @@ export const FleetCategoryCard: React.FC<Props> = ({
 
       <View style={styles.body}>
         <Text style={styles.title} numberOfLines={2}>
-          {number}. {category.title}
+          {category.title}
         </Text>
         {category.types ? (
           <Text style={styles.types} numberOfLines={3}>
@@ -116,6 +109,7 @@ const styles = StyleSheet.create({
     ...Typography.body,
     color: Colors.textPrimary,
     fontWeight: '700',
+    textTransform: 'uppercase',
   },
   types: {
     ...Typography.bodySmall,

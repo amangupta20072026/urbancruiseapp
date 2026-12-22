@@ -8,10 +8,10 @@
  *
  *   ┌ ← Our Fleet                                 ┐
  *   │ [ All vehicles are well-maintained … ]      │
- *   │ ┃ 01. Cars & SUVs                         › │
+ *   │ ┃ Car & SUVs                         › │
  *   │   Typical capacity: 4–7 passengers          │
  *   │   [Sedan] [SUV / MUV]                       │
- *   │ ┃ 04. Buses                               › │
+ *   │ ┃ Luxury Buses                               › │
  *   │   [Mini Bus] [Luxury Bus] [+3 More]
  *   └─────────────────────────────────────────────┘
  *
@@ -97,11 +97,10 @@ const FleetScreen: React.FC = () => {
             </Text>
           </View>
 
-          {categories.map((category, index) => (
+          {categories.map(category => (
             <FleetOverviewCard
               key={category.id}
               category={category}
-              index={index}
               onOpenCategory={onOpenCategory}
               onOpenVehicle={onOpenVehicle}
             />

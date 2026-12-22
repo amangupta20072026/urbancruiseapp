@@ -1,6 +1,6 @@
 /**
  * ------------------------------------------------------------------
- * SocialRow — "Loved by travellers": all social numbers in one card
+ * SocialRow — "Stay connected": all social numbers in one card
  * ------------------------------------------------------------------
  *   [G]     [f]    [◎]    [in]    [▶]      ← real brand icons on a
  *  4000+   10K+   2000+   1000+   1000+      soft rounded tile in the
@@ -108,7 +108,7 @@ export const SocialRow: React.FC<Props> = ({ social }) => {
 
   return (
     <View>
-      <SectionHeading title={social.title} />
+      <SectionHeading title={social.title} subtitle={social.subtitle} />
       <View style={styles.card}>
         {social.items.map(item => {
           const platform = PLATFORMS[item.platform] ?? DEFAULT_PLATFORM;

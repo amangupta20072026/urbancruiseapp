@@ -2,7 +2,7 @@
  * ------------------------------------------------------------------
  * FleetOverviewCard — one category on the Our Fleet screen
  * ------------------------------------------------------------------
- *   ┃ 01. Cars & SUVs                                   ›
+ *   ┃ Car & SUVs                                   ›
  *     Typical capacity: 4–7 passengers
  *   [photo]      [photo]      [photo]
  *   Tempo        Force        Luxury Van          (3 or fewer: all shown)
@@ -28,19 +28,15 @@ const PHOTO_HEIGHT = 68;
 
 type Props = {
   category: FleetCategory;
-  /** 0-based position, shown as "01.", "02." … */
-  index: number;
   onOpenCategory: (categoryId: string) => void;
   onOpenVehicle: (vehicleId: string) => void;
 };
 
 export const FleetOverviewCard: React.FC<Props> = ({
   category,
-  index,
   onOpenCategory,
   onOpenVehicle,
 }) => {
-  const number = String(index + 1).padStart(2, '0');
   const hasMore = category.vehicles.length > SLOTS;
   const shown = hasMore
     ? category.vehicles.slice(0, SLOTS - 1)
@@ -61,7 +57,7 @@ export const FleetOverviewCard: React.FC<Props> = ({
           <View style={styles.titleRow}>
             <View style={styles.bar} />
             <Text style={styles.title} numberOfLines={2}>
-              {number}. {category.title}
+              {category.title}
             </Text>
           </View>
           {category.seats ? (
