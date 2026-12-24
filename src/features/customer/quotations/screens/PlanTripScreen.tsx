@@ -9,8 +9,8 @@
  * LAYOUT (everything scrolls except the floating button):
  *   PlanTripHeader    — "Brand swoosh" band: ←, logo, 🎧 call,
  *                       "Plan a Trip", "Discover. Travel. Experience."
- *   PromoCarousel     — 4 hero cards: 12 vehicle types,
- *                       21 cities, 500+ companies, 4000+ reviews
+ *   PromoCarousel     — sliding banner of 4 cards: Pan India, vehicles,
+ *                       24/7 support, trusted companies
  *   TalkToUsCard      — Call / WhatsApp / Email instead of the form
  *   HowItWorks        — 3 step cards with illustrations
  *   FleetSection      — category cards from the backend, "View all" → Fleet screen
@@ -109,7 +109,6 @@ const PlanTripScreen: React.FC = () => {
     formRef.current?.present();
   }, []);
   const onButtonPress = useCallback(() => openForm('button'), [openForm]);
-  const onBannerPress = useCallback(() => openForm('hero'), [openForm]);
 
   const onViewFleet = useCallback(
     () => navigation.navigate('FleetCatalog'),
@@ -150,10 +149,7 @@ const PlanTripScreen: React.FC = () => {
 
             <View style={styles.body}>
               <View style={styles.carouselGap} />
-              <PromoCarousel
-                slides={profile.slides}
-                onPlanPress={onBannerPress}
-              />
+              <PromoCarousel slides={profile.slides} />
 
               <View style={styles.gapSm} />
               <TalkToUsCard variant="card" {...contact} />

@@ -61,26 +61,15 @@ export type CompanyHeader = {
   subtitle: string;
 };
 
-/**
- * One slide of the promo carousel, drawn as a travel ticket:
- * a coloured main part (tag, title, text, "Plan my trip") and a stub
- * on the right with the icon, a big value and its unit.
- */
+/** One card of the sliding banner: an icon, a title and one line. */
 export type CompanySlide = {
   id: string;
-  /** Small caps line at the top, e.g. "Pan-India". */
-  tag: string;
   title: string;
   text: string;
-  /** Big number on the stub. Display string, never parsed. */
-  value: string;
-  /** Word under the value, e.g. "cities". */
-  unit: string;
-  icon: CompanyIconKey | string;
-  /** Ticket colour. */
-  tone: CompanyTone | string;
-  /** Show the "Plan my trip" pill on this slide. */
-  showCta: boolean;
+  /** "flag" | "bus" | "headset" | "shield". */
+  icon: string;
+  /** Colour of the icon and its circle: "primary" | "secondary" | "accent" | "info". */
+  tint: string;
 };
 
 export type CompanyStep = {

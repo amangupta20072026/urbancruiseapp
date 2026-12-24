@@ -1,28 +1,16 @@
 /**
  * ------------------------------------------------------------------
- * PromoCarousel — swipeable hero cards
+ * PromoCarousel — sliding banner, one card at a time
  * ------------------------------------------------------------------
- *   ┌────────────────────────────────────────────────┐
- *   │ [ PAN-INDIA ]                    ┌───────────┐ │
- *   │ We're where you travel           │    🏢     │ │
- *   │ Delhi, Mumbai, Bengaluru…        │    21     │ │
- *   │ ( Plan my trip → )               │  cities   │ │
- *   │                                  └───────────┘ │
- *   └────────────────────────────────────────────────┘
- *        card (tone.solid)            frosted stat panel
- *                    ━ • • •
+ *   ┌────────────────────────────────────────┐
+ *   │                 ( 🇮🇳 )                 │  tinted icon circle
+ *   │           Pan India Service            │
+ *   │  Available in 21+ Cities across India  │
+ *   └────────────────────────────────────────┘
+ *                   ▬  •  •  •
  *
- * - Each slide is one rounded card in the slide's tone colour, with
- *   soft circles in the corner for depth, a tag pill, the title, one
- *   line of text and (when the slide has one) a "Plan my trip" button.
- * - The stat panel on the right carries the slide's icon, big value
- *   and unit. Content rule: the panel carries the number; the title
- *   gives a reason to book and does not repeat the number.
- * - The panel and circles are translucent white on the tone colour, so
- *   every tone works without extra colours.
- * - No shadow here on purpose: the pages sit edge to edge inside a
- *   horizontal ScrollView, which would cut a shadow off at its edges.
- * - One card per page (pagingEnabled); dots below show the page.
+ * - Same card look as the onboarding feature cards.
+ * - Each page is padded so the card's shadow is not cut off.
  * - Moves on by itself every AUTO_ADVANCE_MS, except while the user
  *   is touching it or when the phone has Reduce Motion turned on.
  * ------------------------------------------------------------------ */
@@ -31,39 +19,41 @@ import {
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
-import { ArrowRight } from 'lucide-react-native';
+import { Bus, Headset, ShieldCheck } from 'lucide-react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Colors, Radius, Spacing, Typography } from '@theme';
 
-import { CARD_RADIUS } from '../cardStyle';
+import { cardSurface } from '../cardStyle';
 
 import type { CompanySlide } from '../company';
-import { companyIcon } from './companyIcons';
-import { toneColors } from './companyTones';
 
 const AUTO_ADVANCE_MS = 5000;
-const CARD_HEIGHT = 188;
-const STAT_WIDTH = 92;
+/** The banner height. The icon and padding are sized to fit inside it. */
+const MIN_HEIGHT = 172;
+const ICON_CIRCLE = 76;
+const ICON_SIZE = 44;
+/** The flag is 4 : 3 and drawn edge to edge, so it looks as big as the icons. */
+const FLAG_HEIGHT = 33;
 
-/** Translucent white layers on top of the tone colour. */
-const GLASS_FILL = 'rgba(255,255,255,0.16)';
-const GLASS_EDGE = 'rgba(255,255,255,0.28)';
-const TAG_FILL = 'rgba(255,255,255,0.18)';
-const CIRCLE_FILL = 'rgba(255,255,255,0.08)';
+const TINTS: Record<string, string> = {
+  primary: Colors.primary,
+  secondary: Colors.secondary,
+  accent: Colors.accent,
+  info: Colors.info,
+};
 
 type Props = {
   slides: CompanySlide[];
-  onPlanPress: () => void;
 };
 
-export const PromoCarousel: React.FC<Props> = ({ slides, onPlanPress }) => {
+export const PromoCarousel: React.FC<Props> = ({ slides }) => {
   const reduceMotion = useReducedMotion();
   const scrollRef = useRef<ScrollView>(null);
   const [width, setWidth] = useState(0);
@@ -115,12 +105,7 @@ export const PromoCarousel: React.FC<Props> = ({ slides, onPlanPress }) => {
             onMomentumScrollEnd={onMomentumEnd}
           >
             {slides.map(slide => (
-              <HeroCard
-                key={slide.id}
-                slide={slide}
-                width={width}
-                onPlanPress={onPlanPress}
-              />
+              <SlideCard key={slide.id} slide={slide} width={width} />
             ))}
           </ScrollView>
         ) : null}
@@ -142,201 +127,99 @@ export const PromoCarousel: React.FC<Props> = ({ slides, onPlanPress }) => {
 
 /* ---------------------------------------------------------------- */
 
-const HeroCard: React.FC<{
-  slide: CompanySlide;
-  width: number;
-  onPlanPress: () => void;
-}> = ({ slide, width, onPlanPress }) => {
-  const tone = toneColors(slide.tone);
-  const Icon = companyIcon(slide.icon);
-  const filledIcon = slide.icon === 'star';
+const SlideCard: React.FC<{ slide: CompanySlide; width: number }> = ({
+  slide,
+  width,
+}) => {
+  const color = TINTS[slide.tint] ?? Colors.primary;
 
   return (
-    <View style={[styles.card, { width, backgroundColor: tone.solid }]}>
-      {/* Soft circles in the corner, for depth. Decoration only. */}
+    <View style={[styles.page, { width }]}>
       <View
-        pointerEvents="none"
-        style={[styles.circle, styles.circleLarge]}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      />
-      <View
-        pointerEvents="none"
-        style={[styles.circle, styles.circleSmall]}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      />
-
-      {/* Text and button */}
-      <View
-        style={styles.content}
+        style={styles.card}
         accessible
-        accessibilityLabel={`${slide.title}. ${slide.text}. ${slide.value} ${slide.unit}.`}
+        accessibilityLabel={`${slide.title}. ${slide.text}.`}
       >
-        <View style={styles.tagPill}>
-          <Text style={styles.tag} numberOfLines={1}>
-            {slide.tag.toUpperCase()}
-          </Text>
+        {/* 14% of the tint, as on the onboarding cards. */}
+        <View style={[styles.iconCircle, { backgroundColor: `${color}24` }]}>
+          <SlideIcon name={slide.icon} color={color} />
         </View>
-        <Text style={styles.title} numberOfLines={2}>
-          {slide.title}
-        </Text>
-        <Text style={styles.text} numberOfLines={1}>
-          {slide.text}
-        </Text>
-
-        {slide.showCta ? (
-          <Pressable
-            onPress={onPlanPress}
-            style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
-            accessibilityRole="button"
-            accessibilityLabel="Plan my trip"
-          >
-            <Text style={[styles.ctaText, { color: tone.solid }]}>
-              Plan my trip
-            </Text>
-            <ArrowRight size={15} color={tone.solid} strokeWidth={2.5} />
-          </Pressable>
-        ) : null}
-      </View>
-
-      {/* Stat panel. Its text is already in the label above. */}
-      <View
-        style={styles.stat}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <Icon
-          size={26}
-          color={Colors.textOnPrimary}
-          fill={filledIcon ? Colors.textOnPrimary : 'none'}
-          strokeWidth={2}
-        />
-        <Text
-          style={styles.value}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.7}
-        >
-          {slide.value}
-        </Text>
-        <Text style={styles.unit} numberOfLines={2}>
-          {slide.unit}
-        </Text>
+        <Text style={styles.title}>{slide.title}</Text>
+        <Text style={styles.text}>{slide.text}</Text>
       </View>
     </View>
   );
 };
 
+const SlideIcon: React.FC<{ name: string; color: string }> = ({
+  name,
+  color,
+}) => {
+  switch (name) {
+    case 'flag':
+      return <IndiaFlag />;
+    case 'bus':
+      return <Bus size={ICON_SIZE} color={color} />;
+    case 'headset':
+      return <Headset size={ICON_SIZE} color={color} />;
+    default:
+      return <ShieldCheck size={ICON_SIZE} color={color} />;
+  }
+};
+
+/** Tricolour flag, drawn like the one on the onboarding screen. */
+const IndiaFlag: React.FC = () => (
+  <Svg width={ICON_SIZE} height={FLAG_HEIGHT} viewBox="4 6 16 12">
+    <Path d="M4 6h16v4H4z" fill="#FF9933" />
+    <Path d="M4 10h16v4H4z" fill="#FFFFFF" />
+    <Path d="M4 14h16v4H4z" fill="#138808" />
+    <Circle
+      cx={12}
+      cy={12}
+      r={1.6}
+      fill="none"
+      stroke="#000080"
+      strokeWidth={0.6}
+    />
+    <Circle cx={12} cy={12} r={0.3} fill="#000080" />
+  </Svg>
+);
+
 const styles = StyleSheet.create({
   viewport: {
-    height: CARD_HEIGHT,
+    minHeight: MIN_HEIGHT,
   },
-
-  /* Card */
+  page: {
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.xs,
+  },
   card: {
-    height: CARD_HEIGHT,
-    flexDirection: 'row',
+    ...cardSurface,
+    flexGrow: 1,
     alignItems: 'center',
-    borderRadius: CARD_RADIUS,
-    overflow: 'hidden',
-    padding: Spacing.lg,
-    gap: Spacing.md,
-  },
-  circle: {
-    position: 'absolute',
-    backgroundColor: CIRCLE_FILL,
-    borderRadius: Radius.circle,
-  },
-  circleLarge: {
-    width: 200,
-    height: 200,
-    top: -70,
-    right: -60,
-  },
-  circleSmall: {
-    width: 110,
-    height: 110,
-    bottom: -40,
-    right: 60,
-  },
-
-  /* Text side */
-  content: {
-    flex: 1,
     justifyContent: 'center',
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.xs,
   },
-  tagPill: {
-    alignSelf: 'flex-start',
-    backgroundColor: TAG_FILL,
-    borderRadius: Radius.pill,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 3,
-  },
-  tag: {
-    ...Typography.caption,
-    fontSize: 10,
-    lineHeight: 14,
-    letterSpacing: 1,
-    color: Colors.textOnPrimary,
-    fontWeight: '700',
+  iconCircle: {
+    width: ICON_CIRCLE,
+    height: ICON_CIRCLE,
+    borderRadius: Radius.circle,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Spacing.xs,
   },
   title: {
     ...Typography.subtitle,
-    fontSize: 18,
-    lineHeight: 23,
-    color: Colors.textOnPrimary,
+    color: Colors.textPrimary,
     fontWeight: '800',
-    marginTop: Spacing.sm,
+    textAlign: 'center',
   },
   text: {
-    ...Typography.caption,
-    color: Colors.textOnPrimary,
-    opacity: 0.9,
-    marginTop: 2,
-  },
-  cta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 6,
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.pill,
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: 8,
-    marginTop: Spacing.md,
-  },
-  ctaText: {
     ...Typography.bodySmall,
-    fontWeight: '700',
-  },
-
-  /* Stat panel */
-  stat: {
-    width: STAT_WIDTH,
-    alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: Spacing.lg,
-    paddingHorizontal: Spacing.xs,
-    borderRadius: Radius.xl,
-    backgroundColor: GLASS_FILL,
-    borderWidth: 1,
-    borderColor: GLASS_EDGE,
-  },
-  value: {
-    ...Typography.title,
-    fontSize: 26,
-    lineHeight: 32,
-    color: Colors.textOnPrimary,
-    fontWeight: '800',
-    marginTop: Spacing.xs,
-  },
-  unit: {
-    ...Typography.caption,
-    color: Colors.textOnPrimary,
-    fontWeight: '600',
+    color: Colors.textSecondary,
     textAlign: 'center',
+    marginTop: Spacing.xxs,
   },
 
   /* Dots */
@@ -357,8 +240,5 @@ const styles = StyleSheet.create({
     width: 18,
     backgroundColor: Colors.primaryDark,
     opacity: 1,
-  },
-  pressed: {
-    opacity: 0.8,
   },
 });
