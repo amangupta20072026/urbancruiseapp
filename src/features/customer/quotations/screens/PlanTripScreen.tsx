@@ -29,10 +29,10 @@
  * ROUTE: still registered as "RequestQuotation", so every existing
  * entry point opens this screen without changes.
  *
- * DATA (dummy for now):
+ * DATA:
  *   - Company content (incl. offices): useCompanyProfile →
- *     MOCK_COMPANY_PROFILE.
- *   - Submit: in-memory store (submitTripRequest).
+ *     GET /config/company-profile.
+ *   - Submit: in-memory store for now (submitTripRequest).
  *   - Call / WhatsApp / Email: the support contacts the app already
  *     gets from /config/app (real, not dummy).
  * ------------------------------------------------------------------
@@ -52,7 +52,12 @@ import {
   Route,
 } from 'lucide-react-native';
 
-import { ErrorView, SafeScreen } from '@shared/components';
+import {
+  ErrorView,
+  SafeScreen,
+  ScreenHeader,
+  Skeleton,
+} from '@shared/components';
 import { Colors, Radius, Shadows, Spacing, Typography } from '@theme';
 import { logEvent } from '@services/telemetry';
 import type { CustomerStackParamList } from '@navigation/types';
@@ -182,12 +187,21 @@ const PlanTripScreen: React.FC = () => {
               <TrustedLogos clients={profile.clients} />
             </View>
           </>
-        ) : isError ? (
-          // Only reachable once the content comes from the backend.
-          <View style={styles.body}>
-            <ErrorView onRetry={refetch} />
-          </View>
-        ) : null}
+        ) : (
+          // Nothing cached yet. Back and the contact buttons still work.
+          <>
+            <ScreenHeader title="Plan a Trip" onBack={onBack} />
+            <View style={styles.body}>
+              <TalkToUsCard variant="card" {...contact} />
+              <View style={styles.gap} />
+              {isError ? (
+                <ErrorView onRetry={refetch} />
+              ) : (
+                <Skeleton height={200} />
+              )}
+            </View>
+          </>
+        )}
       </ScrollView>
 
       {/* ── Floating "Plan my trip" over a faint skyline ──────── */}

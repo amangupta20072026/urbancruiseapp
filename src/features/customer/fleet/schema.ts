@@ -15,7 +15,7 @@
  */
 import { z } from 'zod';
 
-import { resolveFleetImageUrl } from './imageUrl';
+import { resolveApiImageUrl } from '@features/shared/utils/apiImageUrl';
 import type { FleetCategory, FleetVehicle } from './types';
 
 /** Thrown when the response is not a fleet catalog at all. */
@@ -104,7 +104,7 @@ export function parseFleetCatalog(raw: unknown): ParsedFleetCatalog {
       name: v.name,
       summary: v.summary,
       seats: v.seats,
-      imageUrl: resolveFleetImageUrl(v.imagePath),
+      imageUrl: resolveApiImageUrl(v.imagePath),
       about: v.about,
       amenities: v.amenities,
       features: v.features,

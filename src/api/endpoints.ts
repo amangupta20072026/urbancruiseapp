@@ -37,6 +37,8 @@ export const endpoints = {
      * with a backend deploy and no app release.
      */
     fleet: () => '/config/fleet',
+    /** Plan a Trip company page: offices, cities, social links, pictures. */
+    companyProfile: () => '/config/company-profile',
   },
 
   auth: {

@@ -8,7 +8,7 @@ import { ENV } from '@config/env';
 
 const SAFE_PATH = /^\/[A-Za-z0-9/_.-]+$/;
 
-export function resolveFleetImageUrl(
+export function resolveApiImageUrl(
   path: string | null | undefined,
 ): string | null {
   if (typeof path !== 'string') return null;

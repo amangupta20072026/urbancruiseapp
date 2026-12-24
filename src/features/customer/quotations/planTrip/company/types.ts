@@ -1,22 +1,10 @@
 /**
- * ------------------------------------------------------------------
- * Company profile — the "Know Urban Cruise" content on Plan a Trip
- * ------------------------------------------------------------------
- * Shaped like a future backend response (GET /config/company-profile)
- * so wiring the backend later only changes where the data comes
- * from (see useCompanyProfile), not the screen.
- *
- * RULES FOR THE FUTURE BACKEND (same as the other /config payloads):
- *   - Add fields freely; never rename or remove one once the backend
- *     ships (old apps read them). Until then this is app-only dummy
- *     data and can still change.
- *   - Icons and colours are string keys, not components or hex. The
- *     app maps known keys and falls back for unknown ones, so the
- *     backend can add a new key without breaking old apps.
- *   - Images: today they are bundled app images. When the backend
- *     sends them they become `{ uri: 'https://…' }` — the same
- *     `ImageSourcePropType` the components already take.
- * ------------------------------------------------------------------ */
+ * Company profile — content of the Plan a Trip company page, served by
+ * GET /config/company-profile. Keep the structure in step with the backend
+ * (config/company-profile/types.ts). Icons and colours are string keys; the
+ * app falls back for unknown ones. Pictures arrive as paths and are turned
+ * into image sources by schema.ts.
+ */
 import type { ImageSourcePropType } from 'react-native';
 
 /** Icon keys the app knows. Unknown keys fall back to a default. */

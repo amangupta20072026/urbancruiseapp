@@ -1,4 +1,3 @@
-export { MOCK_COMPANY_PROFILE } from './mocks';
 export { useCompanyProfile } from './useCompanyProfile';
 export type { UseCompanyProfileResult } from './useCompanyProfile';
 export { useSupportContact } from './useSupportContact';

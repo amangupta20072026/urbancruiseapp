@@ -6,7 +6,7 @@ export { useFleet } from './hooks/useFleet';
 export type { UseFleetResult } from './hooks/useFleet';
 export { fetchFleetCatalog } from './api';
 export { parseFleetCatalog, FleetCatalogFormatError } from './schema';
-export { resolveFleetImageUrl } from './imageUrl';
+export { resolveApiImageUrl } from '@features/shared/utils/apiImageUrl';
 export type {
   FleetAmenity,
   FleetCategory,

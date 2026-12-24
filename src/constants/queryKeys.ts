@@ -103,6 +103,8 @@ export const queryKeys = {
      * carries no userId. The Plan a Trip section, the Fleet list and the
      * vehicle detail screen all read this one entry.
      */
+    /** GET /config/company-profile. Same for every user. */
+    companyProfile: () => ['customer', 'company-profile'] as const,
     fleet: {
       all: () => ['customer', 'fleet'] as const,
       catalog: () => ['customer', 'fleet', 'catalog'] as const,

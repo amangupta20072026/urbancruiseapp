@@ -6,7 +6,7 @@
  * (Cache-Control + ETag). The axios client unwraps the
  * `{ data, requestId }` envelope, so `data` here is the catalog.
  * Vehicle photos are served by the same backend under
- * /config/fleet/images/ (see imageUrl.ts).
+ * /config/fleet/images/ (see shared/utils/apiImageUrl.ts).
  * ------------------------------------------------------------------
  */
 import { apiClient } from '@api/axios';

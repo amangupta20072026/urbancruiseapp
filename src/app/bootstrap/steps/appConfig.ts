@@ -124,7 +124,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   support: {
     phone: '+919355992138',
     whatsapp: '919355992138',
-    email: 'india.urbancruise03@gmail.com',
+    email: 'support@urbancruise.in',
     helpUrl: '',
   },
   legal: {
