@@ -14,11 +14,11 @@ import { endpoints } from '@api/endpoints';
 import { logError } from '@services/telemetry';
 
 import { parseFleetCatalog } from './schema';
-import type { FleetCategory } from './types';
+import type { FleetCatalog } from './types';
 
-export async function fetchFleetCatalog(): Promise<FleetCategory[]> {
+export async function fetchFleetCatalog(): Promise<FleetCatalog> {
   const { data } = await apiClient.get<unknown>(endpoints.config.fleet());
-  const { categories, droppedCount } = parseFleetCatalog(data);
+  const { categories, trustPoints, droppedCount } = parseFleetCatalog(data);
 
   if (droppedCount > 0) {
     // Non-fatal: the valid entries still load. Reported so a backend /
@@ -32,5 +32,5 @@ export async function fetchFleetCatalog(): Promise<FleetCategory[]> {
     );
   }
 
-  return categories;
+  return { categories, trustPoints };
 }

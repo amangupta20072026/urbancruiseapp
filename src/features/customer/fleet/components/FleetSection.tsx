@@ -10,7 +10,7 @@
  *   [Urbania                            ›]
  *   [Mini Bus                           ›]
  *   [Luxury Buses                       ›]
- *   [Well maintained · 24/7 support · Experienced drivers]
+ *   [trust points from the backend]
  *
  * The catalog comes from the backend (GET /config/fleet):
  *   loading, nothing cached → two skeleton cards
@@ -39,7 +39,7 @@ export const FleetSection: React.FC<Props> = ({
   onViewAll,
   onCategoryPress,
 }) => {
-  const { categories, isLoading } = useFleet();
+  const { categories, trustPoints, isLoading } = useFleet();
 
   if (!isLoading && categories.length === 0) return null;
 
@@ -69,7 +69,9 @@ export const FleetSection: React.FC<Props> = ({
             />
           ))
         )}
-        {categories.length > 0 ? <FleetTrustStrip /> : null}
+        {categories.length > 0 ? (
+          <FleetTrustStrip points={trustPoints} />
+        ) : null}
       </View>
     </View>
   );

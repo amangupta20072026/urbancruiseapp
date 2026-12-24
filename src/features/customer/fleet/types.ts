@@ -8,6 +8,8 @@
 export type FleetAmenity = { icon: string; label: string };
 export type FleetIdealFor = { icon: string; label: string };
 
+export type FleetTrustPoint = { icon: string; label: string };
+
 export type FleetVehicle = {
   id: string;
   categoryId: string;
@@ -34,4 +36,9 @@ export type FleetCategory = {
   vehicles: FleetVehicle[];
   /** One or two vehicles whose photos decorate the category card. */
   heroVehicles: FleetVehicle[];
+};
+
+export type FleetCatalog = {
+  categories: FleetCategory[];
+  trustPoints: FleetTrustPoint[];
 };

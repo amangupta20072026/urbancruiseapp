@@ -8,16 +8,19 @@ import {
   BedDouble,
   Briefcase,
   CircleCheck,
+  Headphones,
   Heart,
   Landmark,
   Luggage,
   MapPin,
   Music,
   Plane,
+  ShieldCheck,
   ShowerHead,
   Snowflake,
   Sofa,
   Sun,
+  UserCheck,
   Users,
   UsersRound,
 } from 'lucide-react-native';
@@ -45,10 +48,20 @@ const IDEAL_FOR_ICONS: Readonly<Record<string, LucideIcon>> = {
   local: MapPin,
 };
 
+const TRUST_ICONS: Readonly<Record<string, LucideIcon>> = {
+  maintained: ShieldCheck,
+  support: Headphones,
+  driver: UserCheck,
+};
+
 export function amenityIcon(key: string): LucideIcon {
   return AMENITY_ICONS[key] ?? CircleCheck;
 }
 
 export function idealForIcon(key: string): LucideIcon {
   return IDEAL_FOR_ICONS[key] ?? CircleCheck;
+}
+
+export function trustIcon(key: string): LucideIcon {
+  return TRUST_ICONS[key] ?? CircleCheck;
 }

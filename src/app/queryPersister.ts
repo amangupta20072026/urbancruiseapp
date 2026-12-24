@@ -61,8 +61,10 @@ const queryStore = createMMKV({ id: 'urbancruise-query-cache' });
  *  '10' — Persisting now saves only successfully-fetched queries
  *         (pending / failed ones are no longer written to disk), so
  *         caches saved by older builds are discarded once.
+ *  '11' — Fleet catalog is now { categories, trustPoints } (was a list
+ *         of categories).
  */
-export const QUERY_CACHE_BUSTER = '10';
+export const QUERY_CACHE_BUSTER = '11';
 
 /**
  * AsyncStorage-shaped adapter over the sync MMKV instance.

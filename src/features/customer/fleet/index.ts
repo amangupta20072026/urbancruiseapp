@@ -9,7 +9,9 @@ export { parseFleetCatalog, FleetCatalogFormatError } from './schema';
 export { resolveApiImageUrl } from '@features/shared/utils/apiImageUrl';
 export type {
   FleetAmenity,
+  FleetCatalog,
   FleetCategory,
   FleetIdealFor,
+  FleetTrustPoint,
   FleetVehicle,
 } from './types';

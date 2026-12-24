@@ -1,27 +1,33 @@
-/** FleetTrustStrip — three short promises under the fleet cards. */
+/** FleetTrustStrip — short promises under the fleet cards, from the backend. */
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Headphones, ShieldCheck, UserCheck } from 'lucide-react-native';
-import type { LucideIcon } from 'lucide-react-native';
 
 import { Colors, Radius, Spacing, Typography } from '@theme';
 
-const ITEMS: ReadonlyArray<{ Icon: LucideIcon; label: string }> = [
-  { Icon: ShieldCheck, label: 'Well Maintained Vehicles' },
-  { Icon: Headphones, label: '24/7 Customer Support' },
-  { Icon: UserCheck, label: 'Experienced Drivers' },
-];
+import { trustIcon } from '../icons';
+import type { FleetTrustPoint } from '../types';
 
-export const FleetTrustStrip: React.FC = () => (
-  <View style={styles.strip}>
-    {ITEMS.map(({ Icon, label }) => (
-      <View key={label} style={styles.item}>
-        <Icon size={22} color={Colors.primaryDark} strokeWidth={2} />
-        <Text style={styles.label}>{label}</Text>
-      </View>
-    ))}
-  </View>
-);
+type Props = {
+  points: readonly FleetTrustPoint[];
+};
+
+export const FleetTrustStrip: React.FC<Props> = ({ points }) => {
+  if (points.length === 0) return null;
+
+  return (
+    <View style={styles.strip}>
+      {points.map(({ icon, label }) => {
+        const Icon = trustIcon(icon);
+        return (
+          <View key={label} style={styles.item}>
+            <Icon size={22} color={Colors.primaryDark} strokeWidth={2} />
+            <Text style={styles.label}>{label}</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   strip: {

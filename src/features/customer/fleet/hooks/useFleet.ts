@@ -18,13 +18,15 @@ import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '@constants/queryKeys';
 
 import { fetchFleetCatalog } from '../api';
-import type { FleetCategory, FleetVehicle } from '../types';
+import type { FleetCategory, FleetTrustPoint, FleetVehicle } from '../types';
 
 const EMPTY: readonly FleetCategory[] = [];
+const NO_TRUST_POINTS: readonly FleetTrustPoint[] = [];
 const STALE_TIME_MS = 5 * 60 * 1000;
 
 export type UseFleetResult = {
   categories: readonly FleetCategory[];
+  trustPoints: readonly FleetTrustPoint[];
   /** True only while there is nothing cached to show. */
   isLoading: boolean;
   /** True only when the load failed and there is nothing cached to show. */
@@ -42,7 +44,8 @@ export function useFleet(): UseFleetResult {
     meta: { silent: true },
   });
 
-  const categories = query.data ?? EMPTY;
+  const categories = query.data?.categories ?? EMPTY;
+  const trustPoints = query.data?.trustPoints ?? NO_TRUST_POINTS;
 
   const vehiclesById = useMemo(() => {
     const map = new Map<string, FleetVehicle>();
@@ -72,6 +75,7 @@ export function useFleet(): UseFleetResult {
 
   return {
     categories,
+    trustPoints,
     isLoading: query.isLoading,
     isError: query.isError && categories.length === 0,
     findVehicle,

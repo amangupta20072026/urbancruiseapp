@@ -16,7 +16,7 @@
 import { z } from 'zod';
 
 import { resolveApiImageUrl } from '@features/shared/utils/apiImageUrl';
-import type { FleetCategory, FleetVehicle } from './types';
+import type { FleetCatalog, FleetCategory, FleetVehicle } from './types';
 
 /** Thrown when the response is not a fleet catalog at all. */
 export class FleetCatalogFormatError extends Error {
@@ -68,13 +68,14 @@ const CategorySchema = z.object({
 const RootSchema = z.object({
   categories: z.array(z.unknown()),
   vehicles: z.array(z.unknown()),
+  // Missing on an older backend: the strip is simply hidden.
+  trustPoints: lenientList(Labelled),
 });
 
 /** Most photos a category card shows. */
 const MAX_HERO = 2;
 
-export type ParsedFleetCatalog = {
-  categories: FleetCategory[];
+export type ParsedFleetCatalog = FleetCatalog & {
   /** Vehicles and categories that were dropped for being invalid. */
   droppedCount: number;
 };
@@ -147,5 +148,5 @@ export function parseFleetCatalog(raw: unknown): ParsedFleetCatalog {
     });
   }
 
-  return { categories, droppedCount };
+  return { categories, trustPoints: root.data.trustPoints, droppedCount };
 }
