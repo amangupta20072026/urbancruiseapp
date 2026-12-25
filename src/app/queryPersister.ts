@@ -63,8 +63,10 @@ const queryStore = createMMKV({ id: 'urbancruise-query-cache' });
  *         caches saved by older builds are discarded once.
  *  '11' — Fleet catalog is now { categories, trustPoints } (was a list
  *         of categories).
+ *  '12' — Company profile "Why Urban Cruise" items now carry a picture
+ *         and bullet points.
  */
-export const QUERY_CACHE_BUSTER = '11';
+export const QUERY_CACHE_BUSTER = '12';
 
 /**
  * AsyncStorage-shaped adapter over the sync MMKV instance.

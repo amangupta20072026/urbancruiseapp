@@ -73,10 +73,9 @@ export type CompanyStep = {
 
 export type CompanyFeature = {
   title: string;
-  /** Short line under the title, e.g. "Clean, comfortable, safe". */
-  text: string;
-  icon: CompanyIconKey | string;
-  tone: CompanyTone | string;
+  image: ImageSourcePropType;
+  aspectRatio: number;
+  points: string[];
 };
 
 export type CompanySocialPlatform =

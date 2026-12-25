@@ -2,132 +2,148 @@
  * ------------------------------------------------------------------
  * FeaturesCarousel — Why Urban Cruise
  * ------------------------------------------------------------------
- * One large card at a time.
- * Automatically slides every 3 seconds.
- * Infinite looping + manual swipe + pagination dots.
+ * Picture cards (illustration, title, bullet points) from the backend.
+ * Same card width and side peek as "How it works" (carouselSize.ts).
+ *
+ * Slides every 5 seconds and loops. Auto-slide stops while the user
+ * drags, when "reduce motion" is on and when a screen reader runs.
  * ------------------------------------------------------------------
  */
-
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  AccessibilityInfo,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
+import { ChevronRight } from 'lucide-react-native';
 
-import { Dimensions, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Colors, Radius, Spacing } from '@theme';
 
-import Svg, { Path } from 'react-native-svg';
-
-import { ArrowRight } from 'lucide-react-native';
-
-import { Colors, Radius, Shadows, Spacing } from '@theme';
-
+import { cardSurface } from '../cardStyle';
+import { CARD_GAP, CARD_PADDING, carouselCardWidth } from '../carouselSize';
 import type { CompanyProfile } from '../company';
-
-import { companyIcon } from './companyIcons';
-import { toneColors } from './companyTones';
 
 type Props = {
   features: CompanyProfile['features'];
+  /** The screen's side padding, so the carousel can reach both edges. */
   bleed: number;
 };
 
-const AUTO_SLIDE_INTERVAL = 3000;
-
-const SCREEN_WIDTH = Dimensions.get('window').width;
+const AUTO_SLIDE_MS = 5000;
+/** The list is repeated so it can loop; the user stays in the middle. */
+const LOOP_COPIES = 5;
+const MIDDLE_COPY = Math.floor(LOOP_COPIES / 2);
+/** Picture width as a share of the space inside the card. */
+const PICTURE_RATIO = 0.85;
 
 export const FeaturesCarousel: React.FC<Props> = ({ features, bleed }) => {
   const items = features.items;
   const total = items.length;
+  const loops = total > 1;
+  const firstPage = loops ? total * MIDDLE_COPY : 0;
 
-  const cardWidth = SCREEN_WIDTH - bleed * 2;
+  const reduceMotion = useReducedMotion();
+  const screenReader = useScreenReader();
 
   const scrollRef = useRef<ScrollView>(null);
+  const [width, setWidth] = useState(0);
+  const [page, setPage] = useState(firstPage);
+  const [dragging, setDragging] = useState(false);
+  const pageRef = useRef(firstPage);
 
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  const activeIndexRef = useRef(0);
-  const isDraggingRef = useRef(false);
-
-  // Three copies allow continuous looping.
-  const carouselItems = [...items, ...items, ...items];
-
-  // Start at the middle copy.
-  const initialOffset = total * cardWidth;
-
-  // Move carousel to a logical feature index.
-  const moveToIndex = useCallback(
-    (index: number, animated = true) => {
-      if (total === 0) return;
-
-      const nextIndex = ((index % total) + total) % total;
-
-      activeIndexRef.current = nextIndex;
-      setActiveIndex(nextIndex);
-
-      scrollRef.current?.scrollTo({
-        x: (total + nextIndex) * cardWidth,
-        animated,
-      });
-    },
-    [total, cardWidth],
+  const cardWidth = carouselCardWidth(width);
+  const interval = cardWidth + CARD_GAP;
+  const sideInset = (width - interval) / 2;
+  const pictureWidth = Math.round(
+    (cardWidth - CARD_PADDING * 2) * PICTURE_RATIO,
   );
 
-  // Automatic slide every 3 seconds.
+  const goTo = useCallback(
+    (next: number, animated: boolean) => {
+      scrollRef.current?.scrollTo({ x: next * interval, animated });
+      pageRef.current = next;
+      setPage(next);
+    },
+    [interval],
+  );
+
+  /** The same card, in the middle copy. */
+  const toMiddle = useCallback(
+    (p: number) => (loops ? total * MIDDLE_COPY + (p % total) : 0),
+    [loops, total],
+  );
+
+  // Place the carousel once its width is known (or changes).
   useEffect(() => {
-    if (total <= 1) return;
+    if (width === 0) return;
+    const frame = requestAnimationFrame(() =>
+      goTo(toMiddle(pageRef.current), false),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [width, toMiddle, goTo]);
 
-    const interval = setInterval(() => {
-      if (isDraggingRef.current) return;
+  // Auto-slide. The timer restarts after every page change.
+  useEffect(() => {
+    if (!loops || width === 0 || dragging || reduceMotion || screenReader) {
+      return;
+    }
+    let frame = 0;
+    const timer = setTimeout(() => {
+      const base = toMiddle(page);
+      if (base !== page) goTo(base, false);
+      frame = requestAnimationFrame(() => goTo(base + 1, true));
+    }, AUTO_SLIDE_MS);
+    return () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+    };
+  }, [
+    page,
+    loops,
+    width,
+    dragging,
+    reduceMotion,
+    screenReader,
+    toMiddle,
+    goTo,
+  ]);
 
-      const nextIndex = (activeIndexRef.current + 1) % total;
+  const onLayout = useCallback((e: LayoutChangeEvent) => {
+    const next = Math.round(e.nativeEvent.layout.width);
+    setWidth(prev => (prev === next ? prev : next));
+  }, []);
 
-      moveToIndex(nextIndex, true);
-    }, AUTO_SLIDE_INTERVAL);
+  const onDragStart = useCallback(() => setDragging(true), []);
+  const onDragEnd = useCallback(() => setDragging(false), []);
 
-    return () => clearInterval(interval);
-  }, [total, moveToIndex]);
-
-  // Handle manual swipe and infinite-loop positioning.
-  const handleMomentumEnd = useCallback(
-    (event: any) => {
-      if (total === 0 || cardWidth <= 0) return;
-
-      const offsetX = event.nativeEvent.contentOffset.x;
-
-      const physicalIndex = Math.round(offsetX / cardWidth);
-
-      const logicalIndex = ((physicalIndex % total) + total) % total;
-
-      activeIndexRef.current = logicalIndex;
-      setActiveIndex(logicalIndex);
-
-      // Return to the middle copy when reaching outer copies.
-      if (physicalIndex < total || physicalIndex >= total * 2) {
-        scrollRef.current?.scrollTo({
-          x: (total + logicalIndex) * cardWidth,
-          animated: false,
-        });
+  const onMomentumEnd = useCallback(
+    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      if (interval <= CARD_GAP) return;
+      const landed = Math.round(e.nativeEvent.contentOffset.x / interval);
+      const middle = toMiddle(landed);
+      if (middle !== landed) {
+        goTo(middle, false);
+      } else {
+        pageRef.current = landed;
+        setPage(landed);
       }
-
-      isDraggingRef.current = false;
     },
-    [total, cardWidth],
-  );
-
-  // Handle drag ending without momentum.
-  const handleScrollEndDrag = useCallback(
-    (event: any) => {
-      if (cardWidth <= 0) return;
-
-      const offsetX = event.nativeEvent.contentOffset.x;
-
-      const nearestOffset = Math.round(offsetX / cardWidth) * cardWidth;
-
-      if (Math.abs(offsetX - nearestOffset) < 2) {
-        handleMomentumEnd(event);
-      }
-    },
-    [cardWidth, handleMomentumEnd],
+    [interval, toMiddle, goTo],
   );
 
   if (total === 0) return null;
+
+  const cards = loops
+    ? Array.from({ length: total * LOOP_COPIES }, (_, i) => i)
+    : [0];
+  const activeIndex = page % total;
 
   return (
     <View style={styles.container}>
@@ -135,101 +151,108 @@ export const FeaturesCarousel: React.FC<Props> = ({ features, bleed }) => {
       <View style={styles.headingContainer}>
         <View style={styles.headingRow}>
           <View style={styles.headingAccent} />
-
-          <Text style={styles.heading}>Why Urban Cruise</Text>
+          <Text style={styles.heading}>{features.title}</Text>
         </View>
-
         <Text style={styles.subtitle}>Travel smarter, ride better with us</Text>
       </View>
 
-      {/* Single-card carousel */}
-      <ScrollView
-        ref={scrollRef}
-        horizontal
-        snapToInterval={cardWidth}
-        snapToAlignment="start"
-        decelerationRate="fast"
-        disableIntervalMomentum
-        showsHorizontalScrollIndicator={false}
-        bounces={false}
-        contentOffset={{
-          x: initialOffset,
-          y: 0,
-        }}
-        onScrollBeginDrag={() => {
-          isDraggingRef.current = true;
-        }}
-        onMomentumScrollEnd={handleMomentumEnd}
-        onScrollEndDrag={handleScrollEndDrag}
-        scrollEventThrottle={16}
-        style={styles.carousel}
-        contentContainerStyle={styles.carouselContent}
-      >
-        {carouselItems.map((item, index) => {
-          const Icon = companyIcon(item.icon);
-          const tone = toneColors(item.tone);
-
-          return (
-            <View
-              key={`${item.title}-${index}`}
-              style={[styles.card, { width: cardWidth }]}
-              accessible
-              accessibilityLabel={`${item.title}. ${item.text}`}
-            >
-              {/* Pastel bottom wave */}
-              <View style={styles.waveContainer} pointerEvents="none">
-                <Svg
-                  width="100%"
-                  height="65"
-                  viewBox="0 0 400 65"
-                  preserveAspectRatio="none"
-                >
-                  <Path
-                    d="M0 30 C80 0 130 12 200 35 C270 60 330 48 400 12 L400 65 L0 65 Z"
-                    fill={tone.bg}
-                    opacity={0.8}
-                  />
-                </Svg>
-              </View>
-
-              {/* Card content */}
-              <View style={styles.cardContent}>
-                {/* Feature icon */}
-                <View style={[styles.iconWrap, { backgroundColor: tone.bg }]}>
-                  <Icon size={42} color={tone.fg} strokeWidth={2} />
-                </View>
-
-                {/* Feature title and description */}
-                <View style={styles.textContainer}>
-                  <Text style={styles.cardTitle}>{item.title}</Text>
-
-                  <Text style={styles.cardDescription}>{item.text}</Text>
-                </View>
-
-                {/* Arrow */}
+      <View style={{ marginHorizontal: -bleed }} onLayout={onLayout}>
+        {width > 0 ? (
+          <ScrollView
+            ref={scrollRef}
+            horizontal
+            snapToInterval={interval}
+            decelerationRate="fast"
+            disableIntervalMomentum
+            showsHorizontalScrollIndicator={false}
+            contentOffset={{ x: firstPage * interval, y: 0 }}
+            contentContainerStyle={[
+              styles.track,
+              { paddingHorizontal: sideInset },
+            ]}
+            onScrollBeginDrag={onDragStart}
+            onScrollEndDrag={onDragEnd}
+            onMomentumScrollEnd={onMomentumEnd}
+          >
+            {cards.map(position => {
+              const item = items[position % total]!;
+              // Screen readers get each card once, not every copy.
+              const readable =
+                !loops || Math.floor(position / total) === MIDDLE_COPY;
+              return (
                 <View
-                  style={[styles.arrowCircle, { backgroundColor: tone.bg }]}
+                  key={position}
+                  style={[styles.card, { width: cardWidth }]}
+                  accessible={readable}
+                  importantForAccessibility={
+                    readable ? 'yes' : 'no-hide-descendants'
+                  }
+                  accessibilityElementsHidden={!readable}
+                  accessibilityLabel={`${item.title}. ${item.points.join(
+                    '. ',
+                  )}`}
                 >
-                  <ArrowRight size={22} color={tone.fg} strokeWidth={2.5} />
+                  <Image
+                    source={item.image}
+                    style={{
+                      width: pictureWidth,
+                      height: Math.round(pictureWidth / item.aspectRatio),
+                    }}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.cardTitle}>{item.title}</Text>
+                  {item.points.map(point => (
+                    <View key={point} style={styles.point}>
+                      <ChevronRight
+                        size={14}
+                        color={Colors.accent}
+                        strokeWidth={3}
+                        style={styles.bullet}
+                      />
+                      <Text style={styles.pointText}>{point}</Text>
+                    </View>
+                  ))}
                 </View>
-              </View>
-            </View>
-          );
-        })}
-      </ScrollView>
-
-      {/* Pagination dots */}
-      <View style={styles.pagination}>
-        {items.map((item, index) => (
-          <View
-            key={item.title}
-            style={[styles.dot, index === activeIndex && styles.activeDot]}
-          />
-        ))}
+              );
+            })}
+          </ScrollView>
+        ) : null}
       </View>
+
+      {loops ? (
+        <View style={styles.pagination}>
+          {items.map((item, index) => (
+            <View
+              key={item.title}
+              style={[styles.dot, index === activeIndex && styles.activeDot]}
+            />
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 };
+
+function useScreenReader(): boolean {
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    AccessibilityInfo.isScreenReaderEnabled().then(value => {
+      if (mounted) setEnabled(value);
+    });
+    const subscription = AccessibilityInfo.addEventListener(
+      'screenReaderChanged',
+      setEnabled,
+    );
+    return () => {
+      mounted = false;
+      subscription.remove();
+    };
+  }, []);
+
+  return enabled;
+}
 
 const styles = StyleSheet.create({
   container: {
@@ -268,83 +291,46 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
 
-  carousel: {
-    marginHorizontal: 0,
-    overflow: 'hidden',
-  },
-
-  carouselContent: {
+  track: {
     paddingVertical: Spacing.sm,
   },
 
   /* Feature card */
   card: {
-    minHeight: 180,
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.xl,
-    borderRadius: Radius.xxl,
-    backgroundColor: Colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
-    overflow: 'hidden',
-    ...Shadows.md,
-  },
-
-  cardContent: {
-    flexDirection: 'row',
+    ...cardSurface,
+    marginHorizontal: CARD_GAP / 2,
     alignItems: 'center',
-    gap: Spacing.md,
-    zIndex: 1,
-  },
-
-  /* Icon */
-  iconWrap: {
-    width: 82,
-    height: 90,
-    borderRadius: Radius.xl,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-
-  /* Text */
-  textContainer: {
-    flex: 1,
-    minWidth: 0,
+    padding: CARD_PADDING,
+    paddingBottom: Spacing.lg,
   },
 
   cardTitle: {
-    fontSize: 20,
-    lineHeight: 27,
+    fontSize: 17,
+    lineHeight: 23,
     fontWeight: '800',
     color: Colors.textPrimary,
-  },
-
-  cardDescription: {
-    fontSize: 15,
-    lineHeight: 21,
-    color: Colors.textSecondary,
+    textAlign: 'center',
     marginTop: Spacing.sm,
+    marginBottom: Spacing.xs,
   },
 
-  /* Arrow */
-  arrowCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
+  point: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.xs,
+    marginTop: Spacing.xs,
   },
 
-  /* Wave */
-  waveContainer: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 55,
+  bullet: {
+    marginTop: 2,
+  },
+
+  pointText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 17,
+    color: Colors.textSecondary,
   },
 
   /* Pagination */

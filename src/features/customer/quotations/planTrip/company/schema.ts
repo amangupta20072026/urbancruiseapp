@@ -49,7 +49,12 @@ const ProfileSchema = z.object({
   features: z.object({
     title: Text,
     items: lenientList(
-      z.object({ title: Text, text: Text, icon: Text, tone: Text }),
+      z.object({
+        title: Text,
+        image: Picture,
+        aspectRatio: Ratio,
+        points: lenientList(Text),
+      }),
     ),
   }),
   cities: z.object({

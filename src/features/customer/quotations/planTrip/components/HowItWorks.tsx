@@ -58,6 +58,7 @@ import Svg, {
 import { Colors, Radius, Spacing, Typography } from '@theme';
 
 import { cardSurface } from '../cardStyle';
+import { CARD_GAP, CARD_PADDING, carouselCardWidth } from '../carouselSize';
 import type { CompanyStep } from '../company';
 import { SectionHeading } from './SectionHeading';
 
@@ -68,12 +69,6 @@ type Props = {
 };
 
 const AUTO_SLIDE_MS = 3500;
-/** Card width as a share of the carousel width; the rest is the peek. */
-const CARD_WIDTH_RATIO = 0.68;
-/** Keeps the cards a sensible size on tablets and unfolded phones. */
-const CARD_MAX_WIDTH = 300;
-const CARD_GAP = Spacing.xs;
-const CARD_PADDING = Spacing.md;
 const SIDE_SCALE = 0.89;
 const SIDE_TILT_DEG = 8;
 const LOOP_COPIES = 5;
@@ -110,10 +105,7 @@ export const HowItWorks: React.FC<Props> = ({ steps, bleed = Spacing.lg }) => {
   const [dragging, setDragging] = useState(false);
   const pageRef = useRef(firstPage);
 
-  const cardWidth = Math.min(
-    Math.round(width * CARD_WIDTH_RATIO),
-    CARD_MAX_WIDTH,
-  );
+  const cardWidth = carouselCardWidth(width);
   const interval = cardWidth + CARD_GAP;
   const sideInset = (width - interval) / 2;
 
